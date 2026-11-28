@@ -592,7 +592,7 @@ function dgn_admin_tab_settings() {
 				<td>
 					<input id="dgn-code" name="code" class="regular-text" value="<?php echo esc_attr( $s['code'] ); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
 					<p id="dgn-code-strength" class="dgn-strength" aria-live="polite"></p>
-					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με κεφαλαίο, μικρό, αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, όσοι είχαν μπει με τον παλιό θα πρέπει να γράψουν τον νέο. Οι δηλώσεις τους μένουν.</p>
+					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με κεφαλαίο, μικρό, αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα χρειαστεί να γράψουν τον νέο. Οι δηλώσεις δεν χάνονται.</p>
 				</td>
 			</tr>
 			<tr class="dgn-sso-row">
@@ -608,7 +608,7 @@ function dgn_admin_tab_settings() {
 					</fieldset>
 					<p class="dgn-group"><label for="dgn-sso-service"><strong>Διεύθυνση υπηρεσίας</strong> (ακριβώς όπως δηλώθηκε στο ΠΣΔ)</label><br>
 					<input id="dgn-sso-service" name="sso_service" class="regular-text" value="<?php echo esc_attr( $s['sso_service'] ); ?>" placeholder="https://&lt;σχολείο&gt;.&lt;νομός&gt;.sch.gr/exams-planner/"></p>
-					<p class="dgn-group"><label for="dgn-sso-units"><strong>Κωδικός σχολικής μονάδας</strong> (όπως στο myschool· περισσότεροι με κόμμα)</label><br>
+					<p class="dgn-group"><label for="dgn-sso-units"><strong>Κωδικός σχολικής μονάδας</strong> (όπως στο myschool, π.χ. 5001060). Μπορείτε να καταχωρήσετε περισσότερους, χωρισμένους με κόμμα.</label><br>
 					<input id="dgn-sso-units" name="sso_units" class="regular-text" value="<?php echo esc_attr( $s['sso_units'] ); ?>"></p>
 					<p class="dgn-group"><label for="dgn-sso-roles"><strong>Ρόλοι που επιτρέπονται</strong> (τιμές του umdobject)</label><br>
 					<input id="dgn-sso-roles" name="sso_roles" class="regular-text" value="<?php echo esc_attr( $s['sso_roles'] ); ?>"></p>
