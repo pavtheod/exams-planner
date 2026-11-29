@@ -247,6 +247,17 @@ body.dgn-page h1.dgn-centered-title {
   text-align: right !important;
   color: #5d6f74 !important;
 }
+/* Αν το shortcode γραφτεί σε παράγραφο με μορφοποίηση «Κώδικας εντός κειμένου» (<p><code>[examsplanner]</code></p>),
+   ο browser βάζει το κείμενο του υποσέλιδου μέσα σε <code>: χωρίς αυτό θα έβγαινε με γραμματοσειρά κώδικα (1.13.6). */
+.dgn-credit code {
+  font: inherit !important;
+  color: inherit !important;
+  background: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
 .dgn-credit a {
   color: #1d6a84 !important;
   text-decoration: underline !important;
