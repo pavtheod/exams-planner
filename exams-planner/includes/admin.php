@@ -420,7 +420,7 @@ function dgn_admin_notice( $msg ) {
 		'savedbad'   => array( 'warning', 'Οι ρυθμίσεις αποθηκεύτηκαν, αλλά κάποιες γραμμές στις αργίες δεν αναγνωρίστηκαν και αγνοούνται (δείτε παρακάτω).' ),
 		'noclasses'  => array( 'error', 'Δεν αποθηκεύτηκε: γράψτε τουλάχιστον ένα τμήμα.' ),
 		'nosubjects' => array( 'error', 'Δεν αποθηκεύτηκε: γράψτε τουλάχιστον ένα μάθημα.' ),
-		'weakcode'   => array( 'error', 'Δεν αποθηκεύτηκε: ο κωδικός καθηγητών πρέπει να έχει τουλάχιστον 8 λατινικούς χαρακτήρες, με κεφαλαίο, μικρό, αριθμό και ένα σύμβολο (# $ ! %).' ),
+		'weakcode'   => array( 'error', 'Δεν αποθηκεύτηκε: ο κωδικός καθηγητών πρέπει να έχει τουλάχιστον 8 λατινικούς χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα # $ ! %.' ),
 		'deleted'    => array( 'success', 'Η δήλωση διαγράφηκε.' ),
 		'purged'     => array( 'success', sprintf( 'Διαγράφηκαν %d δηλώσεις.', isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) ),
 		'purgefail'  => array( 'error', 'Η εκκαθάριση δεν έγινε: γράψτε ΔΙΑΓΡΑΦΗ με κεφαλαία και επιλέξτε ημερομηνία.' ),
@@ -544,7 +544,7 @@ function dgn_admin_tab_settings() {
 		<?php if ( $locked ) : ?>
 			<div class="dgn-typebox dgn-typebox-done">
 				<p style="margin:0"><strong>Τύπος σχολείου: <?php echo esc_html( $type_names[ $s['school_type'] ] ); ?></strong> (οριστικό)</p>
-				<p class="description" style="margin:4px 0 0">Προσοχή: αν ο τύπος του σχολείου ορίστηκε κατά λάθος και θέλετε να τον αλλάξετε, θα πρέπει να διαγράψετε το πρόσθετο και να το εγκαταστήσετε ξανά. Πριν από τη διαγραφή, πηγαίνετε στην ενότητα «Δεδομένα», στο τέλος αυτής της σελίδας, και επιλέξτε «Να σβήνονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο». Αποθηκεύστε τις ρυθμίσεις και μετά διαγράψτε το πρόσθετο. Έτσι θα σβηστούν οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, και το πρόσθετο θα ξεκινήσει από την αρχή.</p>
+				<p class="description" style="margin:4px 0 0">Προσοχή: αν ο τύπος του σχολείου ορίστηκε κατά λάθος και θέλετε να τον αλλάξετε, θα πρέπει να διαγράψετε το πρόσθετο και να το εγκαταστήσετε ξανά. Πριν από τη διαγραφή, πηγαίνετε στην ενότητα «Δεδομένα», στο τέλος αυτής της σελίδας, και επιλέξτε «Να διαγράφονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο». Αποθηκεύστε τις ρυθμίσεις και μετά διαγράψτε το πρόσθετο. Έτσι θα σβηστούν οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, και το πρόσθετο θα ξεκινήσει από την αρχή.</p>
 			</div>
 		<?php else : ?>
 			<div class="dgn-typebox">
@@ -592,7 +592,7 @@ function dgn_admin_tab_settings() {
 				<td>
 					<input id="dgn-code" name="code" class="regular-text" value="<?php echo esc_attr( $s['code'] ); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
 					<p id="dgn-code-strength" class="dgn-strength" aria-live="polite"></p>
-					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με κεφαλαίο, μικρό, αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα χρειαστεί να γράψουν τον νέο. Οι δηλώσεις δεν χάνονται.</p>
+					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα χρειαστεί να γράψουν τον νέο. Οι δηλώσεις δεν χάνονται.</p>
 				</td>
 			</tr>
 			<tr class="dgn-sso-row">
@@ -608,7 +608,7 @@ function dgn_admin_tab_settings() {
 					</fieldset>
 					<p class="dgn-group"><label for="dgn-sso-service"><strong>Διεύθυνση υπηρεσίας</strong> (ακριβώς όπως δηλώθηκε στο ΠΣΔ)</label><br>
 					<input id="dgn-sso-service" name="sso_service" class="regular-text" value="<?php echo esc_attr( $s['sso_service'] ); ?>" placeholder="https://&lt;σχολείο&gt;.&lt;νομός&gt;.sch.gr/exams-planner/"></p>
-					<p class="dgn-group"><label for="dgn-sso-units"><strong>Κωδικός σχολικής μονάδας</strong> (όπως στο myschool, π.χ. 5001060). Μπορείτε να καταχωρήσετε περισσότερους, χωρισμένους με κόμμα.</label><br>
+					<p class="dgn-group"><label for="dgn-sso-units"><strong>Κωδικός σχολικής μονάδας</strong> (όπως στο myschool, π.χ. 5001060). Μπορείτε να καταχωρίσετε περισσότερους κωδικούς, χωρισμένους με κόμμα.</label><br>
 					<input id="dgn-sso-units" name="sso_units" class="regular-text" value="<?php echo esc_attr( $s['sso_units'] ); ?>"></p>
 					<p class="dgn-group"><label for="dgn-sso-roles"><strong>Ρόλοι που επιτρέπονται</strong> (τιμές του umdobject)</label><br>
 					<input id="dgn-sso-roles" name="sso_roles" class="regular-text" value="<?php echo esc_attr( $s['sso_roles'] ); ?>"></p>
@@ -660,7 +660,7 @@ function dgn_admin_tab_settings() {
 						<p style="color:#b32d2e"><strong>Δεν αναγνωρίστηκαν:</strong> <?php echo esc_html( implode( ' · ', $bad ) ); ?></p>
 					<?php endif; ?>
 					<label style="display:block;margin:8px 0 4px"><input type="checkbox" name="holidays_auto" value="1" <?php checked( ! empty( $s['holidays_auto'] ) ); ?>> Αυτόματη ενημέρωση των πανελλαδικών αργιών κάθε σχολική χρονιά</label>
-					<p class="description" style="margin:0 0 8px">Κάθε νέα σχολική χρονιά το πεδίο ξαναγεμίζει μόνο του με τις αργίες της. Μέσα στη χρονιά μπορείτε να το διορθώσετε, π.χ. αν μετατεθεί η Πρωτομαγιά. Βγάλτε το τικ αν θέλετε να το συμπληρώνετε μόνοι σας.</p>
+					<p class="description" style="margin:0 0 8px">Κάθε νέα σχολική χρονιά το πεδίο ξαναγεμίζει μόνο του με τις αργίες της. Μέσα στη χρονιά μπορείτε να το διορθώσετε, π.χ. αν μετατεθεί η Πρωτομαγιά. Καταργήστε την επιλογή αν θέλετε να το συμπληρώνετε μόνοι σας.</p>
 					<p style="margin:0"><button type="submit" form="dgn-fill-holidays" class="button" onclick="return confirm('Το πεδίο «Πανελλαδικές αργίες» θα αντικατασταθεί με τις αργίες του <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>. Συνέχεια;');">Επαναφορά πανελλαδικών αργιών</button> <span style="color:#646970">ξαναγράφει το πεδίο με τις αργίες του <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>, αν το έχετε αλλάξει ή σβήσει κατά λάθος</span></p>
 				</td>
 			</tr>
@@ -683,9 +683,9 @@ function dgn_admin_tab_settings() {
 				<th scope="row">Διαγραφή πρόσθετου</th>
 				<td>
 					<div class="dgn-danger">
-						<label><input type="checkbox" name="uninstall_wipe" value="1" <?php checked( ! empty( $s['uninstall_wipe'] ) ); ?>> Να σβήνονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο</label>
-						<p class="description">Αν το checkbox παραμείνει χωρίς τικ (προτείνεται), τα δεδομένα του πρόσθετου, όπως οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, παραμένουν στη βάση δεδομένων. Επομένως, αν το πρόσθετο διαγραφεί και εγκατασταθεί ξανά, όλα τα δεδομένα θα είναι διαθέσιμα όπως πριν.</p>
-						<p class="description">Επιλέξτε το checkbox μόνο αν θέλετε, κατά τη διαγραφή του πρόσθετου, να διαγραφούν οριστικά και όλα τα δεδομένα του.</p>
+						<label><input type="checkbox" name="uninstall_wipe" value="1" <?php checked( ! empty( $s['uninstall_wipe'] ) ); ?>> Να διαγράφονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο</label>
+						<p class="description">Αν η επιλογή μείνει ανενεργή (προτείνεται), τα δεδομένα του πρόσθετου, όπως οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, παραμένουν στη βάση δεδομένων. Επομένως, αν το πρόσθετο διαγραφεί και εγκατασταθεί ξανά, όλα τα δεδομένα θα είναι διαθέσιμα όπως πριν.</p>
+						<p class="description">Ενεργοποιήστε την επιλογή μόνο αν θέλετε, κατά τη διαγραφή του πρόσθετου, να διαγραφούν οριστικά και όλα τα δεδομένα του.</p>
 					</div>
 				</td>
 			</tr>
