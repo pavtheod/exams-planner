@@ -527,7 +527,7 @@ function dgn_admin_tab_settings() {
 		} else {
 			echo 'τη σελίδα του προγράμματος';
 		}
-		?> από την cache, ώστε να εμφανίζεται πάντα η σωστή ημερομηνία και η τρέχουσα έκδοση.</span>
+		?> από την cache, ώστε να εμφανίζονται πάντα η σωστή ημερομηνία και η τρέχουσα έκδοση.</span>
 	</div>
 	<?php dgn_admin_settings_css(); ?>
 	<?php
@@ -544,7 +544,7 @@ function dgn_admin_tab_settings() {
 		<?php if ( $locked ) : ?>
 			<div class="dgn-typebox dgn-typebox-done">
 				<p style="margin:0"><strong>Τύπος σχολείου: <?php echo esc_html( $type_names[ $s['school_type'] ] ); ?></strong> (οριστικό)</p>
-				<p class="description" style="margin:4px 0 0">Προσοχή: αν ο τύπος του σχολείου ορίστηκε κατά λάθος και θέλετε να τον αλλάξετε, θα πρέπει να διαγράψετε το πρόσθετο και να το εγκαταστήσετε ξανά. Πριν από τη διαγραφή, πηγαίνετε στην ενότητα «Δεδομένα», στο τέλος αυτής της σελίδας, και επιλέξτε «Να διαγράφονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο». Αποθηκεύστε τις ρυθμίσεις και μετά διαγράψτε το πρόσθετο. Έτσι θα σβηστούν οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, και το πρόσθετο θα ξεκινήσει από την αρχή.</p>
+				<p class="description" style="margin:4px 0 0">Προσοχή: αν ο τύπος του σχολείου ορίστηκε κατά λάθος και θέλετε να τον αλλάξετε, θα πρέπει να διαγράψετε το πρόσθετο και να το εγκαταστήσετε ξανά. Πριν από τη διαγραφή, πηγαίνετε στην ενότητα «Δεδομένα», στο τέλος αυτής της σελίδας, και επιλέξτε «Να διαγράφονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο». Αποθηκεύστε τις ρυθμίσεις και στη συνέχεια διαγράψτε το πρόσθετο. Έτσι θα διαγραφούν οι δηλώσεις, το ιστορικό και οι ρυθμίσεις και το πρόσθετο θα ξεκινήσει από την αρχή.</p>
 			</div>
 		<?php else : ?>
 			<div class="dgn-typebox">
@@ -565,7 +565,7 @@ function dgn_admin_tab_settings() {
 				<th scope="row"><label for="dgn-school">Όνομα σχολείου</label></th>
 				<td>
 					<input id="dgn-school" name="school_name" class="regular-text" value="<?php echo esc_attr( $s['school_name'] ); ?>">
-					<p class="description">Δεν εμφανίζεται στη σελίδα. Χρησιμοποιείται μόνο όταν οι καθηγητές μπαίνουν με κοινό κωδικό. Με αυτό το όνομα θα αποθηκεύεται στον browser τους ο κωδικός.</p>
+					<p class="description">Δεν εμφανίζεται στη σελίδα. Χρησιμοποιείται μόνο όταν οι καθηγητές μπαίνουν με κοινό κωδικό. Με αυτό το όνομα αποθηκεύεται στον browser τους ο κωδικός.</p>
 				</td>
 			</tr>
 			<?php dgn_admin_draseis_row(); dgn_admin_section1_rows( $s, $form_groups ); ?>
@@ -592,7 +592,7 @@ function dgn_admin_tab_settings() {
 				<td>
 					<input id="dgn-code" name="code" class="regular-text" value="<?php echo esc_attr( $s['code'] ); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
 					<p id="dgn-code-strength" class="dgn-strength" aria-live="polite"></p>
-					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα χρειαστεί να γράψουν τον νέο. Οι δηλώσεις δεν χάνονται.</p>
+					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα πρέπει να χρησιμοποιήσουν τον νέο κωδικό. Οι δηλώσεις δεν χάνονται.</p>
 				</td>
 			</tr>
 			<tr class="dgn-sso-row">
@@ -603,7 +603,7 @@ function dgn_admin_tab_settings() {
 					<?php endif; ?>
 					<fieldset class="dgn-group"><strong>Διακομιστής ΠΣΔ</strong><br>
 						<label><input type="radio" name="sso_server" value="prod" <?php checked( $s['sso_server'], 'prod' ); ?>> Κανονικός (<code>sso.sch.gr</code>)</label><br>
-						<label><input type="radio" name="sso_server" value="test" <?php checked( $s['sso_server'], 'test' ); ?>> Δοκιμαστικός (<code>sso-01-test.sch.gr</code>) — μόνο όσο το ΠΣΔ έχει εγγράψει την υπηρεσία εκεί</label>
+						<label><input type="radio" name="sso_server" value="test" <?php checked( $s['sso_server'], 'test' ); ?>> Δοκιμαστικός (<code>sso-01-test.sch.gr</code>) — μόνο εφόσον το ΠΣΔ έχει εγγράψει την υπηρεσία εκεί</label>
 						<?php if ( defined( 'DGN_CAS_HOST' ) ) : ?><br><em>Προσοχή: το wp-config.php ορίζει <code>DGN_CAS_HOST</code> = <code><?php echo esc_html( DGN_CAS_HOST ); ?></code>, που υπερισχύει αυτής της επιλογής.</em><?php endif; ?>
 					</fieldset>
 					<p class="dgn-group"><label for="dgn-sso-service"><strong>Διεύθυνση υπηρεσίας</strong> (ακριβώς όπως δηλώθηκε στο ΠΣΔ)</label><br>
@@ -623,7 +623,7 @@ function dgn_admin_tab_settings() {
 				<th scope="row"><label for="dgn-teachers">Καθηγητές</label></th>
 				<td><textarea id="dgn-teachers" name="teachers" rows="10" class="dgn-list"><?php echo esc_textarea( $s['teachers'] ); ?></textarea>
 				<p style="margin:2px 0 14px;color:#646970"><?php echo count( dgn_teachers( $s ) ); ?> καθηγητές στη λίστα.</p>
-				<p class="description"><strong>Η παραπάνω λίστα γίνεται ενεργή μόνο όταν επιλέξετε είσοδο καθηγητών με λογαριασμούς WordPress ή με κοινό κωδικό.</strong></p><ul class="description" style="list-style:disc;margin:4px 0 0 18px;color:#646970"><li>Ένα επώνυμο ανά γραμμή, όπως θέλετε να εμφανίζεται (π.χ. <code>ΠΑΠΑΔΑΚΗΣ</code> ή <code>ΠΑΠΑΔΑΚΗΣ Γ.</code> αν υπάρχουν ίδια επώνυμα).</li><li><strong>Με επώνυμα στην παραπάνω λίστα:</strong> οι καθηγητές διαλέγουν υποχρεωτικά το επώνυμό τους από τη λίστα.</li><li><strong>Χωρίς κανένα επώνυμο:</strong> οι καθηγητές γράφουν ελεύθερα το επώνυμό τους (προτείνεται η λίστα, για ομοιόμορφα ονόματα).</li><li>Η λίστα εμφανίζεται μόνο στους καθηγητές που έχουν συνδεθεί, ποτέ στους επισκέπτες.</li></ul><p class="dgn-sso-note" hidden>Έχετε επιλέξει είσοδο μέσω ΠΣΔ: το επώνυμο του καθηγητή αντλείται αυτόματα από τον λογαριασμό του, οπότε η λίστα δεν χρησιμοποιείται.</p></td>
+				<p class="description"><strong>Η παραπάνω λίστα ενεργοποιείται μόνο όταν επιλέξετε είσοδο καθηγητών με λογαριασμούς WordPress ή με κοινό κωδικό.</strong></p><ul class="description" style="list-style:disc;margin:4px 0 0 18px;color:#646970"><li>Ένα επώνυμο ανά γραμμή, όπως θέλετε να εμφανίζεται (π.χ. <code>ΠΑΠΑΔΑΚΗΣ</code> ή <code>ΠΑΠΑΔΑΚΗΣ Γ.</code> αν υπάρχουν ίδια επώνυμα).</li><li><strong>Με επώνυμα στην παραπάνω λίστα:</strong> οι καθηγητές διαλέγουν υποχρεωτικά το επώνυμό τους από τη λίστα.</li><li><strong>Χωρίς κανένα επώνυμο:</strong> οι καθηγητές γράφουν ελεύθερα το επώνυμό τους (προτείνεται η λίστα, για ομοιόμορφα ονόματα).</li><li>Η λίστα εμφανίζεται μόνο στους καθηγητές που έχουν συνδεθεί, ποτέ στους επισκέπτες.</li></ul><p class="dgn-sso-note" hidden>Έχετε επιλέξει είσοδο μέσω ΠΣΔ: το επώνυμο του καθηγητή αντλείται αυτόματα από τον λογαριασμό του, οπότε η λίστα δεν χρησιμοποιείται.</p></td>
 			</tr>
 			</table>
 		</div>
@@ -632,7 +632,7 @@ function dgn_admin_tab_settings() {
 			<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><label for="dgn-max">Διαγωνίσματα ανά εβδομάδα</label></th>
-				<td><input id="dgn-max" name="weekly_max" type="number" min="1" max="5" value="<?php echo (int) $s['weekly_max']; ?>" class="small-text"> ανά τμήμα<span class="dgn-only-lyk">· σε τάξη με ομάδες προσανατολισμού, ανά μαθητή (τα διαγωνίσματα του τμήματος και της ομάδας μετρούν μαζί)</span>. Σύμφωνα με το ισχύον πλαίσιο αξιολόγησης των μαθητών, έως 1 την ημέρα και έως 3 την εβδομάδα.</td>
+				<td><input id="dgn-max" name="weekly_max" type="number" min="1" max="5" value="<?php echo (int) $s['weekly_max']; ?>" class="small-text"> ανά τμήμα<span class="dgn-only-lyk">· σε τάξη με ομάδες προσανατολισμού, ανά μαθητή (τα διαγωνίσματα του τμήματος και της ομάδας μετρούν μαζί)</span>. Σύμφωνα με το ισχύον πλαίσιο αξιολόγησης των μαθητών, επιτρέπεται έως 1 διαγώνισμα την ημέρα και έως 3 την εβδομάδα.</td>
 			</tr>
 			<tr>
 				<th scope="row">Προθεσμίες δήλωσης</th>
@@ -660,8 +660,8 @@ function dgn_admin_tab_settings() {
 						<p style="color:#b32d2e"><strong>Δεν αναγνωρίστηκαν:</strong> <?php echo esc_html( implode( ' · ', $bad ) ); ?></p>
 					<?php endif; ?>
 					<label style="display:block;margin:8px 0 4px"><input type="checkbox" name="holidays_auto" value="1" <?php checked( ! empty( $s['holidays_auto'] ) ); ?>> Αυτόματη ενημέρωση των πανελλαδικών αργιών κάθε σχολική χρονιά</label>
-					<p class="description" style="margin:0 0 8px">Κάθε νέα σχολική χρονιά το πεδίο ξαναγεμίζει μόνο του με τις αργίες της. Μέσα στη χρονιά μπορείτε να το διορθώσετε, π.χ. αν μετατεθεί η Πρωτομαγιά. Καταργήστε την επιλογή αν θέλετε να το συμπληρώνετε μόνοι σας.</p>
-					<p style="margin:0"><button type="submit" form="dgn-fill-holidays" class="button" onclick="return confirm('Το πεδίο «Πανελλαδικές αργίες» θα αντικατασταθεί με τις αργίες του <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>. Συνέχεια;');">Επαναφορά πανελλαδικών αργιών</button> <span style="color:#646970">ξαναγράφει το πεδίο με τις αργίες του <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>, αν το έχετε αλλάξει ή σβήσει κατά λάθος</span></p>
+					<p class="description" style="margin:0 0 8px">Κάθε νέα σχολική χρονιά το πεδίο συμπληρώνεται αυτόματα με τις αργίες της. Μέσα στη χρονιά μπορείτε να το τροποποιήσετε, π.χ. αν μετατεθεί η Πρωτομαγιά. Καταργήστε την επιλογή αν θέλετε να το συμπληρώνετε μόνοι σας.</p>
+					<p style="margin:0"><button type="submit" form="dgn-fill-holidays" class="button" onclick="return confirm('Το πεδίο «Πανελλαδικές αργίες» θα αντικατασταθεί με τις αργίες του <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>. Συνέχεια;');">Επαναφορά πανελλαδικών αργιών</button> <span style="color:#646970">Επαναφέρει το πεδίο με τις αργίες του σχολικού έτους <?php echo (int) $sy . '–' . ( (int) $sy + 1 ); ?>, αν το έχετε τροποποιήσει ή διαγράψει κατά λάθος.</span></p>
 				</td>
 			</tr>
 			<tr>
@@ -671,7 +671,7 @@ function dgn_admin_tab_settings() {
 					<?php if ( $bad_local ) : ?>
 						<p style="color:#b32d2e"><strong>Δεν αναγνωρίστηκαν:</strong> <?php echo esc_html( implode( ' · ', $bad_local ) ); ?></p>
 					<?php endif; ?>
-					<p class="description">Του σχολείου ή της πόλης σας, μία ανά γραμμή. Χωρίς έτος ισχύει κάθε χρόνο: <code>11-08 | Πολιούχος</code>. Με έτος ισχύει μόνο τότε: <code>2027-05-20 έως 2027-05-21 | Επέτειος</code>. Σε όλες τις αργίες δεν γίνονται δηλώσεις.</p>
+					<p class="description">Καταχωρίστε τις αργίες του σχολείου ή της πόλης σας, μία ανά γραμμή. Χωρίς έτος, η αργία ισχύει κάθε χρόνο: <code>11-08 | Πολιούχος</code>. Με έτος, ισχύει μόνο για τις ημερομηνίες που ορίζετε: <code>2027-05-20 έως 2027-05-21 | Επέτειος</code>. Σε όλες τις αργίες δεν γίνονται δηλώσεις.</p>
 				</td>
 			</tr>
 			</table>
@@ -684,8 +684,8 @@ function dgn_admin_tab_settings() {
 				<td>
 					<div class="dgn-danger">
 						<label><input type="checkbox" name="uninstall_wipe" value="1" <?php checked( ! empty( $s['uninstall_wipe'] ) ); ?>> Να διαγράφονται όλα τα δεδομένα όταν διαγράφεται το πρόσθετο</label>
-						<p class="description">Αν η επιλογή μείνει ανενεργή (προτείνεται), τα δεδομένα του πρόσθετου, όπως οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, παραμένουν στη βάση δεδομένων. Επομένως, αν το πρόσθετο διαγραφεί και εγκατασταθεί ξανά, όλα τα δεδομένα θα είναι διαθέσιμα όπως πριν.</p>
-						<p class="description">Ενεργοποιήστε την επιλογή μόνο αν θέλετε, κατά τη διαγραφή του πρόσθετου, να διαγραφούν οριστικά και όλα τα δεδομένα του.</p>
+						<p class="description">Αν η επιλογή μείνει ανενεργή (προτείνεται), τα δεδομένα του πρόσθετου, όπως οι δηλώσεις, το ιστορικό και οι ρυθμίσεις, παραμένουν στη βάση δεδομένων. Έτσι, αν το πρόσθετο διαγραφεί και εγκατασταθεί ξανά, όλα τα δεδομένα θα είναι διαθέσιμα όπως πριν.</p>
+						<p class="description">Ενεργοποιήστε την επιλογή μόνο αν θέλετε, κατά τη διαγραφή του πρόσθετου, να διαγραφούν οριστικά όλα τα δεδομένα του.</p>
 					</div>
 				</td>
 			</tr>
@@ -921,13 +921,13 @@ function dgn_admin_section1_rows( $s, $form_groups, $ex = false ) {
 				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>classes"><span class="dgn-only-gym">Τμήματα</span><span class="dgn-only-lyk">Γενικά τμήματα</span></label></th>
 				<td><textarea id="<?php echo esc_attr( $id ); ?>classes"<?php echo $nm( 'classes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- σταθερό κείμενο ?> rows="8" class="dgn-list"><?php echo esc_textarea( $s['classes'] ); ?></textarea>
 				<?php if ( ! $ex ) { dgn_admin_orphan_warnings( $s ); } ?>
-				<p class="description">Ένα ανά γραμμή, με τη σειρά που θέλετε να εμφανίζονται. Το πρώτο γράμμα είναι η τάξη (Α, Β, Γ).<br>Αν αλλάξετε το όνομα ενός τμήματος (π.χ. το Β1 σε Β4) ή το αφαιρέσετε, τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτό δεν θα φαίνονται πια στον πίνακα σε μαθητές, γονείς και καθηγητές, και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p></td>
+				<p class="description">Ένα ανά γραμμή, με τη σειρά που θέλετε να εμφανίζονται. Το πρώτο γράμμα είναι η τάξη (Α, Β, Γ).<br>Αν αλλάξετε το όνομα ενός τμήματος (π.χ. το Β1 σε Β4) ή το αφαιρέσετε, τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτό δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και καθηγητές και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>subjects"><span class="dgn-only-gym">Μαθήματα και τάξεις</span><span class="dgn-only-lyk">Μαθήματα γενικής παιδείας</span></label></th>
 				<td><textarea id="<?php echo esc_attr( $id ); ?>subjects"<?php echo $nm( 'subjects' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- σταθερό κείμενο ?> rows="12" class="dgn-list"><?php echo esc_textarea( $s['subjects'] ); ?></textarea>
 				<?php if ( ! $ex ) { dgn_admin_subject_warnings( $s ); } ?>
-				<p class="description">Ένα μάθημα ανά γραμμή, με τη συντομογραφία του (έως 5 γράμματα, φαίνεται στον πίνακα): <code>Μαθηματικά | ΜΑΘ</code>.<br>Αν ένα μάθημα διδάσκεται μόνο σε ορισμένες τάξεις, προσθέστε μία ακόμη κάθετο και τις τάξεις: <code>Χημεία | ΧΗΜ | Β, Γ</code>. Τότε το μάθημα εμφανίζεται μόνο στα τμήματα αυτών των τάξεων.</p>
+				<p class="description">Ένα μάθημα ανά γραμμή, με τη συντομογραφία του (έως 5 γράμματα, που εμφανίζεται στον πίνακα): <code>Μαθηματικά | ΜΑΘ</code>.<br>Αν ένα μάθημα διδάσκεται μόνο σε ορισμένες τάξεις, προσθέστε μία ακόμη κάθετο και τις τάξεις: <code>Χημεία | ΧΗΜ | Β, Γ</code>. Τότε το μάθημα εμφανίζεται μόνο στα τμήματα αυτών των τάξεων.</p>
 				<p class="description dgn-only-lyk">Η «Ιστορία» και τα «Μαθηματικά» της Γ΄ τάξης δηλώνονται εδώ, ως μαθήματα γενικής παιδείας, παρότι δεν τα παρακολουθούν όλοι οι μαθητές: την Ιστορία οι μαθητές των Θετικών και Υγείας και της Οικονομίας και Πληροφορικής, και τα Μαθηματικά οι μαθητές των Ανθρωπιστικών.</p></td>
 			</tr>
 			<tr class="dgn-groups-row dgn-only-lyk">
@@ -937,7 +937,7 @@ function dgn_admin_section1_rows( $s, $form_groups, $ex = false ) {
 					<div id="<?php echo esc_attr( $id ); ?>groups" class="dgn-groups"><p class="description">Οι ομάδες εμφανίζονται όταν φορτώσει η σελίδα (χρειάζεται JavaScript).</p></div>
 					<p style="margin:10px 0 0"><button type="button" class="button" id="<?php echo esc_attr( $id ); ?>add-group">+ Προσθήκη ομάδας</button></p>
 					<?php if ( ! $ex ) { dgn_admin_group_warnings( $s, $form_groups ); } ?>
-					<p class="description" style="margin-top:12px"><strong>Σημείωση:</strong> το ίδιο μάθημα (π.χ. «Φυσική») μπορεί να υπάρχει και στα μαθήματα γενικής παιδείας και σε μια ομάδα. Αν αλλάξετε την τάξη ή τη συντομογραφία μιας ομάδας (π.χ. το <code>Β·ΘΕΤ</code> σε <code>Β·ΘΕΣ</code>), τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτήν δεν θα φαίνονται πια στον πίνακα σε μαθητές, γονείς και καθηγητές, και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p>
+					<p class="description" style="margin-top:12px"><strong>Σημείωση:</strong> το ίδιο μάθημα (π.χ. «Φυσική») μπορεί να υπάρχει και στα μαθήματα γενικής παιδείας και σε μια ομάδα. Αν αλλάξετε την τάξη ή τη συντομογραφία μιας ομάδας (π.χ. το <code>Β·ΘΕΤ</code> σε <code>Β·ΘΕΣ</code>), τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτήν δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και καθηγητές και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p>
 				</td>
 			</tr>
 	<?php
@@ -1211,9 +1211,9 @@ function dgn_admin_tab_exams() {
 				</select>
 			</label>
 			<?php submit_button( 'Λήψη αρχείου Excel', 'primary', 'submit', false ); ?>
-			<span class="description">Όλα τα διαγωνίσματα της χρονιάς (1/9 – 30/6), ένα ανά γραμμή.</span>
+			<span class="description">Όλα τα διαγωνίσματα της σχολικής χρονιάς (1/9 – 30/6), ένα ανά γραμμή.</span>
 		</form>
-		<p class="description" style="margin:8px 0 0"><strong>Συμβουλή:</strong> κατεβάζετε κατά διαστήματα το αρχείο Excel και το κρατάτε ως αντίγραφο των δηλώσεων. Αν χρειαστεί ποτέ, οι δηλώσεις ξαναπερνιούνται από αυτό σε λίγα λεπτά.</p>
+		<p class="description" style="margin:8px 0 0"><strong>Συμβουλή:</strong> κατεβάζετε κατά διαστήματα το αρχείο Excel και το κρατάτε ως αντίγραφο των δηλώσεων. Αν χρειαστεί, μπορείτε να τις ξαναγράψετε από αυτό σε λίγα λεπτά.</p>
 	</div>
 	<?php
 	echo '<h2>Επόμενα διαγωνίσματα</h2>';
@@ -1240,7 +1240,7 @@ function dgn_admin_tab_exams() {
 	}
 	?>
 	<h2 style="margin-top:32px">Νέα σχολική χρονιά</h2>
-	<p>Στην αρχή της νέας σχολικής χρονιάς, διαγράψτε τις δηλώσεις της προηγούμενης. Διαγράφονται όλες οι δηλώσεις με ημερομηνία πριν από αυτήν που θα επιλέξετε, και η διαγραφή δεν αναιρείται. Αν θέλετε να τις κρατήσετε, κατεβάστε πρώτα το αρχείο Excel. Το ιστορικό δεν επηρεάζεται.</p>
+	<p>Στην αρχή της νέας σχολικής χρονιάς, διαγράψτε τις δηλώσεις της προηγούμενης. Διαγράφονται όλες οι δηλώσεις με ημερομηνία πριν από αυτήν που θα επιλέξετε και η διαγραφή δεν αναιρείται. Αν θέλετε να τις κρατήσετε, κατεβάστε πρώτα το αρχείο Excel. Το ιστορικό δεν επηρεάζεται.</p>
 	<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<input type="hidden" name="action" value="dgn_purge">
 		<?php wp_nonce_field( 'dgn_purge' ); ?>
