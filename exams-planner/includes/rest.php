@@ -29,6 +29,12 @@ add_action( 'rest_api_init', function () {
 		),
 	) );
 
+	register_rest_route( $ns, '/export', array(
+		'methods'             => 'GET',
+		'callback'            => 'dgn_rest_export',
+		'permission_callback' => '__return_true',
+	) );
+
 	register_rest_route( $ns, '/exams/(?P<id>\d+)', array(
 		'methods'             => 'DELETE',
 		'callback'            => 'dgn_rest_delete',
@@ -49,6 +55,21 @@ function dgn_not_teacher_error() {
 		return dgn_err( 'dgn_login_required', 'Συνδεθείτε με τον λογαριασμό σας στην ιστοσελίδα του σχολείου για να κάνετε δήλωση.', 401 );
 	}
 	return dgn_err( 'dgn_code_required', 'Χρειάζεται ο κωδικός καθηγητών. Αν τον είχατε ήδη γράψει, μπορεί να έχει αλλάξει: πληκτρολογήστε τον ξανά.', 401 );
+}
+
+/**
+ * Ο «δράστης» που γράφεται στο Ιστορικό. Ο ορισμένος διαχειριστής ΠΣΔ σε λειτουργία «Διεύθυνση» γράφεται ως «Διαχειριστής (ΠΣΔ)».
+ *
+ * @param array $who Αποτέλεσμα της dgn_whoami().
+ */
+function dgn_actor_label( $who ) {
+	if ( $who['user_id'] ) {
+		return ( 'admin' === $who['level'] ? 'Διαχειριστής: ' : 'Χρήστης: ' ) . $who['name'];
+	}
+	if ( '' !== $who['uidh'] ) {
+		return ( 'admin' === $who['level'] ? 'Διαχειριστής (ΠΣΔ): ' : 'ΠΣΔ: ' ) . $who['name'];
+	}
+	return 'Κωδικός καθηγητών';
 }
 
 /** POST /login {code} → {token} */
@@ -131,8 +152,13 @@ function dgn_rest_list( WP_REST_Request $r ) {
 	);
 	// Η λίστα καθηγητών στέλνεται μόνο σε όσους μπορούν να κάνουν δήλωση.
 	if ( 'public' !== $who['level'] ) {
-		$payload['teachers'] = '' !== $who['uidh'] ? array() : dgn_teachers( $s );
+		// Με ΠΣΔ το επώνυμο έρχεται από τον λογαριασμό· στη λειτουργία «Διεύθυνση» όμως δηλώνει για λογαριασμό άλλων.
+		$payload['teachers'] = ( '' !== $who['uidh'] && 'admin' !== $who['level'] ) ? array() : dgn_teachers( $s );
 		$payload['me']       = $who['name'];
+		$payload['canAdmin'] = ! empty( $who['can_admin'] );
+		if ( 'admin' === $who['level'] ) {
+			$payload['years'] = dgn_export_years();
+		}
 	}
 	$res = rest_ensure_response( $payload );
 	$res->header( 'Cache-Control', 'no-store' );
@@ -172,8 +198,9 @@ function dgn_rest_create( WP_REST_Request $r ) {
 	}
 	$teacher  = mb_substr( $teacher, 0, 40 );
 	$teachers = dgn_teachers( $s );
-	if ( '' !== $who['uidh'] ) {
+	if ( '' !== $who['uidh'] && 'admin' !== $who['level'] ) {
 		// Είσοδος μέσω ΠΣΔ: το επώνυμο έρχεται από τον λογαριασμό, όχι από τη φόρμα.
+		// (Στη λειτουργία «Διεύθυνση» ο διαχειριστής δηλώνει για λογαριασμό όποιου καθηγητή του ζητήσει.)
 		$teacher = $who['name'];
 	} elseif ( $teachers ) {
 		if ( ! in_array( $teacher, $teachers, true ) ) {
@@ -232,7 +259,7 @@ function dgn_rest_create( WP_REST_Request $r ) {
 		$delete_key  = bin2hex( random_bytes( 16 ) );
 		$delete_hash = hash( 'sha256', $delete_key );
 	}
-	$actor = $who['user_id'] ? ( 'admin' === $who['level'] ? 'Διαχειριστής: ' : 'Χρήστης: ' ) . $who['name'] : ( '' !== $who['uidh'] ? 'ΠΣΔ: ' . $who['name'] : 'Κωδικός καθηγητών' );
+	$actor = dgn_actor_label( $who );
 
 	// «confirm» = ο καθηγητής είδε και αποδέχτηκε τις ειδοποιήσεις (φίλτρο dgn_exam_notice)· δεν παρακάμπτει κανέναν κανόνα.
 	$confirmed = in_array( $r->get_param( 'confirm' ), array( 1, '1', true ), true );
@@ -276,9 +303,31 @@ function dgn_rest_delete( WP_REST_Request $r ) {
 	if ( ! $allowed ) {
 		return dgn_err( 'dgn_forbidden', 'Μόνο όποιος έκανε τη δήλωση (από την ίδια συσκευή) ή η διεύθυνση μπορεί να τη διαγράψει.', 403 );
 	}
-	$actor = $who['user_id'] ? ( 'admin' === $who['level'] ? 'Διαχειριστής: ' : 'Χρήστης: ' ) . $who['name'] : ( '' !== $who['uidh'] ? 'ΠΣΔ: ' . $who['name'] : 'Κωδικός καθηγητών' );
+	$actor = dgn_actor_label( $who );
 	if ( ! dgn_exam_delete( $exam, $actor ) ) {
 		return dgn_err( 'dgn_db', 'Η διαγραφή δεν έγινε. Δοκιμάστε ξανά.', 500 );
 	}
 	return array( 'deleted' => true );
+}
+
+/** GET /export?year=YYYY → {filename, mime, data (base64)}: οι δηλώσεις της σχολικής χρονιάς σε Excel, μόνο για τη Διεύθυνση. */
+function dgn_rest_export( WP_REST_Request $r ) {
+	$who = dgn_whoami( $r );
+	if ( 'public' === $who['level'] ) {
+		return dgn_not_teacher_error();
+	}
+	if ( 'admin' !== $who['level'] ) {
+		return dgn_err( 'dgn_forbidden', 'Η λήψη του αρχείου είναι διαθέσιμη μόνο στη Διεύθυνση.', 403 );
+	}
+	$file = dgn_export_build( (int) $r->get_param( 'year' ) );
+	if ( ! $file ) {
+		return dgn_err( 'dgn_export', 'Η λήψη δεν έγινε. Δοκιμάστε ξανά.', 500 );
+	}
+	$res = rest_ensure_response( array(
+		'filename' => $file['filename'],
+		'mime'     => $file['mime'],
+		'data'     => base64_encode( $file['bytes'] ),
+	) );
+	$res->header( 'Cache-Control', 'no-store' );
+	return $res;
 }

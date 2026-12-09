@@ -48,6 +48,10 @@ function dgn_default_settings() {
 		'sso_roles'   => 'teacher, ateacher, pteacher',
 		'sso_server'  => 'prod',   // 'prod' = sso.sch.gr, 'test' = sso-01-test.sch.gr (δοκιμαστικός διακομιστής ΠΣΔ)
 		'sso_ver'     => 1,
+		// Διαχειριστές του Exams Planner που δεν είναι διαχειριστές του WordPress (από 1.14.0).
+		// ΠΣΔ: [ ['h' => hash του ονόματος χρήστη, 'label' => 'Διευθυντής'], … ]· λογαριασμοί ιστοσελίδας: [ID, …].
+		'admins_sso'   => array(),
+		'admins_users' => array(),
 		'code'        => dgn_generate_code(),
 		'code_ver'    => 1,
 		'public_view' => 1,
@@ -703,31 +707,53 @@ function dgn_check_token( $token, $s = null ) {
 /**
  * Ποιος κάνει το αίτημα.
  *
- * @return array{level: string, user_id: int, name: string}
+ * @return array{level: string, user_id: int, name: string, uidh: string, can_admin: bool}
  *   level: 'admin' | 'teacher' | 'public'
+ *   can_admin: ο χρήστης είναι ορισμένος διαχειριστής του Exams Planner (χωρίς να είναι διαχειριστής του WordPress)·
+ *   μπαίνει ως «teacher» και γίνεται «admin» μόνο όταν το ζητήσει με την κεφαλίδα X-DGN-Mode: admin.
  */
 function dgn_whoami( $request = null ) {
 	$s   = dgn_settings();
 	$uid = get_current_user_id();
 	if ( $uid && current_user_can( 'manage_options' ) ) {
-		return array( 'level' => 'admin', 'user_id' => $uid, 'name' => wp_get_current_user()->display_name, 'uidh' => '' );
+		return array( 'level' => 'admin', 'user_id' => $uid, 'name' => wp_get_current_user()->display_name, 'uidh' => '', 'can_admin' => false );
 	}
-	if ( 'users' === $s['access'] && $uid && dgn_user_is_teacher() ) {
-		return array( 'level' => 'teacher', 'user_id' => $uid, 'name' => wp_get_current_user()->display_name, 'uidh' => '' );
+	// Λειτουργία «Διεύθυνση»: ζητείται από τη σελίδα, αλλά ισχύει μόνο για ορισμένους διαχειριστές (ελέγχεται παρακάτω).
+	$want_admin = $request instanceof WP_REST_Request && 'admin' === strtolower( trim( (string) $request->get_header( 'x_dgn_mode' ) ) );
+	if ( 'users' === $s['access'] && $uid ) {
+		$can = in_array( $uid, array_map( 'intval', (array) $s['admins_users'] ), true );
+		if ( $can || dgn_user_is_teacher() ) {
+			return array( 'level' => ( $can && $want_admin ) ? 'admin' : 'teacher', 'user_id' => $uid, 'name' => wp_get_current_user()->display_name, 'uidh' => '', 'can_admin' => $can );
+		}
 	}
 	if ( $request instanceof WP_REST_Request ) {
 		$token = $request->get_header( 'x_dgn_token' );
 		if ( 'code' === $s['access'] && dgn_check_token( $token, $s ) ) {
-			return array( 'level' => 'teacher', 'user_id' => 0, 'name' => '', 'uidh' => '' );
+			return array( 'level' => 'teacher', 'user_id' => 0, 'name' => '', 'uidh' => '', 'can_admin' => false );
 		}
 		if ( 'sso' === $s['access'] ) {
 			$sso = dgn_check_sso_token( $token, $s );
 			if ( $sso ) {
-				return array( 'level' => 'teacher', 'user_id' => 0, 'name' => $sso['name'], 'uidh' => $sso['uidh'] );
+				$can = dgn_sso_is_admin( $sso['uidh'], $s );
+				return array( 'level' => ( $can && $want_admin ) ? 'admin' : 'teacher', 'user_id' => 0, 'name' => $sso['name'], 'uidh' => $sso['uidh'], 'can_admin' => $can );
 			}
 		}
 	}
-	return array( 'level' => 'public', 'user_id' => 0, 'name' => '', 'uidh' => '' );
+	return array( 'level' => 'public', 'user_id' => 0, 'name' => '', 'uidh' => '', 'can_admin' => false );
+}
+
+/** Είναι ο λογαριασμός ΠΣΔ (hash ονόματος χρήστη) ορισμένος διαχειριστής του Exams Planner; */
+function dgn_sso_is_admin( $uidh, $s = null ) {
+	$s = $s ? $s : dgn_settings();
+	if ( ! is_string( $uidh ) || '' === $uidh ) {
+		return false;
+	}
+	foreach ( (array) $s['admins_sso'] as $a ) {
+		if ( is_array( $a ) && isset( $a['h'] ) && hash_equals( (string) $a['h'], $uidh ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /** Επιτρέπει το WordPress να φτιάχνει ο καθένας λογαριασμό μόνος του; (Ρυθμίσεις → Γενικά → Μέλη) */

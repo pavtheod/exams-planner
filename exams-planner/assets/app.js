@@ -130,6 +130,9 @@
     busy: false,
     teachers: [],     // λίστα καθηγητών (μόνο για όσους έχουν μπει)
     me: '',           // επώνυμο από τον λογαριασμό ΠΣΔ
+    canAdmin: false,  // ορισμένος διαχειριστής Exams Planner: εμφανίζεται ο διακόπτης Εκπαιδευτικός / Διεύθυνση
+    mode: ssGet('dgn_mode') === 'admin' ? 'admin' : '', // επιλεγμένη λειτουργία (μόνο για τη συνεδρία του browser)
+    years: [],        // σχολικές χρονιές για τη λήψη Excel (μόνο στη λειτουργία Διεύθυνσης)
     filter: '',       // επιλεγμένο τμήμα ('' = όλα)
     upcoming: null,   // επόμενα διαγωνίσματα του επιλεγμένου τμήματος
     calOpen: false    // επισκέπτες με επιλεγμένο τμήμα: ανοιχτό το ημερολόγιο;
@@ -181,6 +184,7 @@
     var headers = { 'Accept': 'application/json' };
     if (cfg.nonce) headers['X-WP-Nonce'] = cfg.nonce;
     if (state.token) headers['X-DGN-Token'] = state.token;
+    if (state.mode === 'admin') headers['X-DGN-Mode'] = 'admin'; // ο server το δέχεται μόνο από ορισμένους διαχειριστές
     if (opts.body) headers['Content-Type'] = 'application/json';
     if (opts.headers) Object.keys(opts.headers).forEach(function (k) { headers[k] = opts.headers[k]; });
     return fetch(url(path, opts.params), {
@@ -215,8 +219,12 @@
     var want = state.view.y + '-' + state.view.m;
     return api('GET', 'exams', { params: { from: ymd(r.start), to: ymd(r.end) } }).then(function (data) {
       if (want !== state.view.y + '-' + state.view.m) return; // άλλαξε μήνας στο μεταξύ
-      var prevLevel = state.level;
+      var prevLevel = state.level, prevCan = state.canAdmin;
       state.level = data.level;
+      state.canAdmin = !!data.canAdmin;
+      if (!state.canAdmin && state.mode) { state.mode = ''; ssSet('dgn_mode', null); } // δεν (ή δεν είναι πια) ορισμένος διαχειριστής
+      state.years = data.years || [];
+      fillExportYears();
       if (cfg.access === 'code' && state.token && data.level === 'public') {
         // ο κωδικός άλλαξε από τη διεύθυνση
         state.token = null; tokenSet(null);
@@ -239,7 +247,7 @@
         if (prevLevel === state.level && canWrite()) setTeacherField();
       }
       state.loaded = true; state.loadError = '';
-      if (prevLevel !== state.level) renderTop();
+      if (prevLevel !== state.level || prevCan !== state.canAdmin) renderTop();
       render();
     }).catch(function (err) {
       state.loaded = true;
@@ -484,8 +492,18 @@
       auth.appendChild(el('a', { class: 'dgn-authbtn', href: SSO ? cfg.ssoLogin : (cfg.access === 'code' ? pageUrl('login') : cfg.loginUrl), text: 'Είσοδος καθηγητών' }));
       return;
     }
-    if ((cfg.access === 'code' || SSO) && !isAdmin()) {
+    // Έξοδος: όσοι μπήκαν με κωδικό ή ΠΣΔ (και ο ορισμένος διαχειριστής ΠΣΔ). Ο διαχειριστής του WordPress δεν χρειάζεται.
+    if ((cfg.access === 'code' || SSO) && (!isAdmin() || state.canAdmin)) {
       auth.appendChild(el('button', { type: 'button', class: 'dgn-authbtn', text: 'Έξοδος', onclick: logout }));
+    }
+    if (state.canAdmin) {
+      var seg = el('div', { class: 'dgn-seg', role: 'group', 'aria-label': 'Λειτουργία' }, [
+        el('button', { type: 'button', class: 'dgn-seg-b', 'aria-pressed': isAdmin() ? 'false' : 'true', text: 'Εκπαιδευτικός', onclick: function () { setMode(''); } }),
+        el('button', { type: 'button', class: 'dgn-seg-b', 'aria-pressed': isAdmin() ? 'true' : 'false', text: 'Διεύθυνση', onclick: function () { setMode('admin'); } })
+      ]);
+      var mb = el('div', { class: 'dgn-modebar' }, [el('span', { class: 'dgn-modebar-l', text: 'Λειτουργία:' }), seg]);
+      if (isAdmin()) mb.appendChild(el('p', { class: 'dgn-adminnote', text: 'Λειτουργία Διεύθυνσης: δεν ισχύουν οι περιορισμοί των εκπαιδευτικών. Οι ενέργειές σας καταγράφονται στο Ιστορικό.' }));
+      top.appendChild(mb);
     }
 
     f.cls = el('select', { id: 'dgn-cls' });
@@ -524,6 +542,62 @@
         (cfg.access === 'code' ? ' από την ίδια συσκευή,' : '') + ' μέχρι και την ημέρα του διαγωνίσματος.');
     }
     foot.appendChild(el('ul', { class: 'dgn-tips' }, tips.map(function (t) { return el('li', { text: t }); })));
+    if (isAdmin()) foot.appendChild(buildExport());
+  }
+
+  /* ---------- λειτουργία «Διεύθυνση» και λήψη Excel ---------- */
+  function setMode(m) {
+    if (state.mode === m) return;
+    state.mode = m;
+    ssSet('dgn_mode', m || null);
+    state.selected = null; state.confirmDel = false;
+    setMsg('');
+    closeNotice();
+    load(); // ο server επιβεβαιώνει το δικαίωμα· το renderTop() τρέχει όταν αλλάξει το επίπεδο
+  }
+  var exp = {};
+  function yearLabel(y) { return y + '–' + String(y + 1).slice(2); }
+  function fillExportYears() {
+    if (!exp.sel) return;
+    var years = state.years.length ? state.years : [+cfg.syStart.slice(0, 4)];
+    var prev = exp.sel.value || String(cfg.syStart.slice(0, 4));
+    exp.sel.textContent = '';
+    years.forEach(function (y) { exp.sel.appendChild(el('option', { value: String(y), text: yearLabel(y) })); });
+    exp.sel.value = years.indexOf(+prev) !== -1 ? prev : String(years[0]);
+  }
+  function buildExport() {
+    exp.sel = el('select', { id: 'dgn-exp-year', 'aria-label': 'Σχολικό έτος' });
+    exp.btn = el('button', { type: 'button', class: 'dgn-ghost', text: 'Λήψη αρχείου Excel', onclick: downloadExcel });
+    exp.msg = el('span', { class: 'dgn-msg', role: 'status', 'aria-live': 'polite' });
+    fillExportYears();
+    return el('div', { class: 'dgn-export' }, [
+      el('div', { class: 'dgn-export-row' }, [
+        el('strong', { text: 'Εξαγωγή σε Excel:' }),
+        el('label', { for: 'dgn-exp-year' }, ['Σχολικό έτος ', exp.sel]),
+        exp.btn,
+        el('span', { class: 'dgn-export-d', text: 'Όλα τα διαγωνίσματα της σχολικής χρονιάς (1/9 – 30/6), ένα ανά γραμμή.' }),
+        exp.msg
+      ]),
+      el('p', { class: 'dgn-export-d' }, [el('strong', { text: 'Συμβουλή:' }), ' κατεβάζετε κατά διαστήματα το αρχείο Excel και το κρατάτε ως αντίγραφο των δηλώσεων. Αν χρειαστεί, μπορείτε να τις ξαναγράψετε από αυτό σε λίγα λεπτά.'])
+    ]);
+  }
+  function downloadExcel() {
+    exp.btn.disabled = true;
+    exp.msg.className = 'dgn-msg'; exp.msg.textContent = 'Προετοιμασία αρχείου…';
+    api('GET', 'export', { params: { year: exp.sel.value } }).then(function (d) {
+      var bin = atob(d.data), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var a = document.createElement('a');
+      a.href = window.URL.createObjectURL(new Blob([bytes], { type: d.mime }));
+      a.download = d.filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { window.URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1000);
+      exp.msg.textContent = '';
+    }).catch(function (err) {
+      exp.msg.className = 'dgn-msg dgn-err';
+      exp.msg.textContent = err && err.status ? err.message : 'Η λήψη δεν έγινε. Δοκιμάστε ξανά.';
+    }).then(function () { exp.btn.disabled = false; });
   }
 
   /* Μενού «Μάθημα»: μόνο τα μαθήματα που διδάσκονται στην τάξη του τμήματος (3η στήλη στις Ρυθμίσεις). */
@@ -574,6 +648,7 @@
   function rememberedDevice() { return !!lsGet('dgn_token'); }
   function logout() {
     state.token = null; tokenSet(null); lsSet('dgn_teacher', null);
+    state.mode = ''; state.canAdmin = false; ssSet('dgn_mode', null);
     if (SSO) { window.location.href = cfg.ssoLogout; return; } // αποσύνδεση και από το ΠΣΔ
     state.level = 'public'; state.selected = null; state.confirmDel = false;
     setMsg(''); // χωρίς μήνυμα: η αλλαγή της σελίδας (φόρμα → «Είσοδος καθηγητών») αρκεί

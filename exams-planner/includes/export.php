@@ -29,14 +29,16 @@ function dgn_export_years() {
 	return $years;
 }
 
-function dgn_admin_export() {
+/**
+ * Φτιάχνει το αρχείο δηλώσεων μιας σχολικής χρονιάς (Excel, ή CSV αν ο server δεν έχει ZipArchive).
+ * Το χρησιμοποιούν η εξαγωγή του πίνακα ελέγχου και η λήψη από τη σελίδα (μόνο για τη Διεύθυνση).
+ *
+ * @param int $start_year Έτος έναρξης της σχολικής χρονιάς (π.χ. 2026 για 2026–27)· εκτός ορίων = τρέχουσα.
+ * @return array{filename: string, mime: string, bytes: string}|null
+ */
+function dgn_export_build( $start_year ) {
 	global $wpdb;
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( 'Δεν έχετε δικαίωμα.', '', array( 'response' => 403 ) );
-	}
-	check_admin_referer( 'dgn_export' );
-
-	$start_year = isset( $_POST['year'] ) ? (int) $_POST['year'] : 0;
+	$start_year = (int) $start_year;
 	if ( $start_year < 2000 || $start_year > 2100 ) {
 		list( $cur ) = dgn_school_year();
 		$start_year  = (int) substr( $cur, 0, 4 );
@@ -81,27 +83,49 @@ function dgn_admin_export() {
 	if ( class_exists( 'ZipArchive' ) ) {
 		$file = dgn_build_xlsx( $data, 'Σχολικό έτος ' . $start_year . '–' . ( $start_year + 1 ) );
 		if ( $file ) {
-			nocache_headers();
-			header( 'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' );
-			header( 'Content-Disposition: attachment; filename="' . $filename . '.xlsx"' );
-			header( 'Content-Length: ' . filesize( $file ) );
-			readfile( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+			$bytes = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			wp_delete_file( $file );
-			exit;
+			if ( false !== $bytes ) {
+				return array(
+					'filename' => $filename . '.xlsx',
+					'mime'     => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+					'bytes'    => $bytes,
+				);
+			}
 		}
 	}
 
 	// Εναλλακτικά: CSV με BOM και ελληνικό διαχωριστικό «;», ώστε το Excel να το ανοίγει σωστά.
-	nocache_headers();
-	header( 'Content-Type: text/csv; charset=UTF-8' );
-	header( 'Content-Disposition: attachment; filename="' . $filename . '.csv"' );
-	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+	$out = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+	if ( ! $out ) {
+		return null;
+	}
 	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 	fputcsv( $out, array( 'Ημερομηνία', 'Ημέρα', 'Τμήμα', 'Μάθημα', 'Καθηγητής', 'Δηλώθηκε' ), ';' );
 	foreach ( $data as $r ) {
 		fputcsv( $out, array( dgn_parse_date( $r['date'] )->format( 'd/m/Y' ), $r['day'], $r['cls'], $r['subject'], $r['teacher'], mysql2date( 'd/m/Y H:i', $r['created'] ) ), ';' );
 	}
+	rewind( $out );
+	$bytes = stream_get_contents( $out );
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	return array( 'filename' => $filename . '.csv', 'mime' => 'text/csv; charset=UTF-8', 'bytes' => (string) $bytes );
+}
+
+function dgn_admin_export() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Δεν έχετε δικαίωμα.', '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'dgn_export' );
+
+	$file = dgn_export_build( isset( $_POST['year'] ) ? (int) $_POST['year'] : 0 );
+	if ( ! $file ) {
+		wp_die( 'Η εξαγωγή δεν έγινε. Δοκιμάστε ξανά.', '', array( 'response' => 500 ) );
+	}
+	nocache_headers();
+	header( 'Content-Type: ' . $file['mime'] );
+	header( 'Content-Disposition: attachment; filename="' . $file['filename'] . '"' );
+	header( 'Content-Length: ' . strlen( $file['bytes'] ) );
+	echo $file['bytes']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	exit;
 }
 

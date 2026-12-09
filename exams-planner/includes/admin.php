@@ -259,6 +259,32 @@ function dgn_admin_save() {
 	if ( $new['access'] !== $old['access'] || $new['sso_server'] !== $old['sso_server'] || $new['sso_units'] !== $old['sso_units'] || $new['sso_roles'] !== $old['sso_roles'] ) {
 		$new['sso_ver'] = (int) $old['sso_ver'] + 1; // αλλαγή κανόνων εισόδου: όλοι ξαναμπαίνουν
 	}
+	// Διαχειριστές Exams Planner (1.14.0). ΠΣΔ: το όνομα χρήστη γίνεται αμέσως hash και δεν αποθηκεύεται.
+	$admins = array();
+	$remove = isset( $in['admins_sso_remove'] ) && is_array( $in['admins_sso_remove'] ) ? array_map( 'strval', $in['admins_sso_remove'] ) : array();
+	foreach ( (array) $old['admins_sso'] as $a ) {
+		if ( is_array( $a ) && ! empty( $a['h'] ) && ! in_array( (string) $a['h'], $remove, true ) ) {
+			$admins[ $a['h'] ] = array( 'h' => (string) $a['h'], 'label' => isset( $a['label'] ) ? (string) $a['label'] : '' );
+		}
+	}
+	$nu = trim( sanitize_text_field( isset( $in['admins_sso_new_user'] ) && is_string( $in['admins_sso_new_user'] ) ? $in['admins_sso_new_user'] : '' ) );
+	if ( '' !== $nu && count( $admins ) < 10 ) {
+		$nl = mb_substr( trim( sanitize_text_field( isset( $in['admins_sso_new_label'] ) && is_string( $in['admins_sso_new_label'] ) ? $in['admins_sso_new_label'] : '' ) ), 0, 40 );
+		$nh = dgn_uid_hash( $nu );
+		$admins[ $nh ] = array( 'h' => $nh, 'label' => '' !== $nl ? $nl : 'Διαχειριστής' );
+	}
+	$new['admins_sso'] = array_values( $admins );
+	// Λογαριασμοί ιστοσελίδας: μόνο αν η φόρμα έστειλε τη λίστα (admins_users_present), ώστε να μη σβήνεται κατά λάθος.
+	if ( ! empty( $in['admins_users_present'] ) ) {
+		$ids = array();
+		foreach ( ( isset( $in['admins_users'] ) && is_array( $in['admins_users'] ) ? $in['admins_users'] : array() ) as $id ) {
+			$id = (int) $id;
+			if ( $id > 0 && get_userdata( $id ) && count( $ids ) < 50 ) {
+				$ids[ $id ] = $id;
+			}
+		}
+		$new['admins_users'] = array_values( $ids );
+	}
 	$new['school_name'] = sanitize_text_field( isset( $in['school_name'] ) ? $in['school_name'] : '' );
 	$new['teachers']    = sanitize_textarea_field( isset( $in['teachers'] ) ? $in['teachers'] : '' );
 	$new['public_view'] = empty( $in['public_view'] ) ? 0 : 1;
@@ -619,6 +645,55 @@ function dgn_admin_tab_settings() {
 					</details>
 				</td>
 			</tr>
+			<tr class="dgn-ssoadm-row">
+				<th scope="row">Διαχειριστές Exams Planner <small style="font-weight:400">(όνομα χρήστη ΠΣΔ)</small></th>
+				<td>
+					<div class="dgn-admins">
+						<?php foreach ( (array) $s['admins_sso'] as $a ) : ?>
+							<?php if ( is_array( $a ) && ! empty( $a['h'] ) ) : ?>
+								<div class="dgn-admin-item"><span><?php echo esc_html( isset( $a['label'] ) && '' !== $a['label'] ? $a['label'] : 'Διαχειριστής' ); ?></span>
+								<label><input type="checkbox" name="admins_sso_remove[]" value="<?php echo esc_attr( $a['h'] ); ?>"> Αφαίρεση</label></div>
+							<?php endif; ?>
+						<?php endforeach; ?>
+						<div class="dgn-admin-new">
+							<input name="admins_sso_new_user" class="regular-text" value="" placeholder="Όνομα χρήστη ΠΣΔ" aria-label="Όνομα χρήστη ΠΣΔ του νέου διαχειριστή" autocomplete="off" autocapitalize="none" spellcheck="false">
+							<input name="admins_sso_new_label" class="regular-text" value="" maxlength="40" placeholder="Ονοματεπώνυμο, π.χ. Νίκος Παπαδάκης (Διευθυντής)" aria-label="Ετικέτα του νέου διαχειριστή: ονοματεπώνυμο του εκπαιδευτικού" autocomplete="off">
+						</div>
+						<p class="description"><strong>Προσθήκη διαχειριστή:</strong> Συμπληρώστε το όνομα χρήστη ΠΣΔ και ως ετικέτα αναγνώρισης συμπληρώστε το ονοματεπώνυμο του εκπαιδευτικού και πατήστε «Αποθήκευση» στο τέλος της σελίδας.</p>
+						<details class="dgn-notes"><summary>Πώς λειτουργεί</summary>
+						<p class="description">Ο χρήστης που ορίζεται εδώ, όταν συνδέεται με τον προσωπικό του λογαριασμό στο ΠΣΔ, αποκτά πρόσβαση στη λειτουργία «Διεύθυνση» και μπορεί να διαχειρίζεται τα διαγωνίσματα, χωρίς να χρειάζεται να είναι διαχειριστής του WordPress.</p>
+						<p class="description">Οι «Ρυθμίσεις» και ο «Πίνακας Ελέγχου» του Exams Planner παραμένουν διαθέσιμα μόνο στους διαχειριστές του WordPress.</p>
+						<p class="description">Για λόγους ασφάλειας, το όνομα χρήστη ΠΣΔ δεν εμφανίζεται μετά την αποθήκευση· εμφανίζεται μόνο η ετικέτα που έχετε ορίσει.</p>
+						<p class="description"><strong>Αφαίρεση διαχειριστή:</strong> Επιλέξτε «Αφαίρεση» δίπλα στον αντίστοιχο χρήστη και πατήστε «Αποθήκευση» στο τέλος της σελίδας.</p>
+						</details>
+					</div>
+				</td>
+			</tr>
+			<tr class="dgn-users-row">
+				<th scope="row">Διαχειριστές Exams Planner <small style="font-weight:400">(λογαριασμοί WordPress)</small></th>
+				<td>
+					<input type="hidden" name="admins_users_present" value="1">
+					<?php
+					$dgn_pick = array();
+					foreach ( get_users( array( 'orderby' => 'display_name', 'number' => 300 ) ) as $u ) {
+						if ( ! user_can( $u, 'manage_options' ) ) {
+							$dgn_pick[] = $u;
+						}
+					}
+					$dgn_sel = array_map( 'intval', (array) $s['admins_users'] );
+					?>
+					<?php if ( $dgn_pick ) : ?>
+						<div class="dgn-userpick">
+							<?php foreach ( $dgn_pick as $u ) : ?>
+								<label><input type="checkbox" name="admins_users[]" value="<?php echo (int) $u->ID; ?>" <?php checked( in_array( (int) $u->ID, $dgn_sel, true ) ); ?>> <?php echo esc_html( $u->display_name ); ?> <small>(<?php echo esc_html( $u->user_login ); ?>)</small></label>
+							<?php endforeach; ?>
+						</div>
+					<?php else : ?>
+						<p class="description">Δεν υπάρχουν άλλοι λογαριασμοί στην ιστοσελίδα.</p>
+					<?php endif; ?>
+					<p class="description">Οι λογαριασμοί που επιλέγετε μπορούν, αφού συνδεθούν, να περάσουν στη λειτουργία «Διεύθυνση» στη σελίδα των διαγωνισμάτων. Οι διαχειριστές του WordPress έχουν ήδη αυτή τη δυνατότητα και δεν εμφανίζονται στη λίστα.</p>
+				</td>
+			</tr>
 			<tr class="dgn-teachers-row">
 				<th scope="row"><label for="dgn-teachers">Καθηγητές</label></th>
 				<td><textarea id="dgn-teachers" name="teachers" rows="10" class="dgn-list"><?php echo esc_textarea( $s['teachers'] ); ?></textarea>
@@ -638,7 +713,7 @@ function dgn_admin_tab_settings() {
 				<th scope="row">Προθεσμίες δήλωσης</th>
 				<td>
 					<div class="dgn-opt"><label>Ελάχιστη προειδοποίηση: <input type="number" name="min_notice" min="0" max="30" class="small-text" value="<?php echo (int) $s['min_notice']; ?>"> εργάσιμες ημέρες πριν το διαγώνισμα, χωρίς Σαββατοκύριακα και αργίες. 0 = χωρίς όριο.</label></div>
-					<p class="description">Οι καθηγητές δεν μπορούν να δηλώνουν περασμένες ημερομηνίες ούτε ημερομηνίες που εμπίπτουν στο διάστημα της ελάχιστης προειδοποίησης. Η Διεύθυνση (διαχειριστής) δεν έχει αυτούς τους περιορισμούς. Σήμερα, η νωρίτερη ημερομηνία που μπορεί να δηλώσει ένας καθηγητής είναι η <strong><?php echo esc_html( dgn_parse_date( (int) $s['min_notice'] > 0 ? dgn_earliest_allowed( (int) $s['min_notice'], $s ) : dgn_today() )->format( 'd/m/Y' ) ); ?></strong>.</p>
+					<p class="description">Οι καθηγητές δεν μπορούν να δηλώνουν περασμένες ημερομηνίες ούτε ημερομηνίες που εμπίπτουν στο διάστημα της ελάχιστης προειδοποίησης. Η Διεύθυνση (διαχειριστής) δεν έχει αυτούς τους περιορισμούς. Την ιδιότητα έχουν οι διαχειριστές του WordPress και όσοι ορίζονται στην ενότητα «Είσοδος καθηγητών». Σήμερα, η νωρίτερη ημερομηνία που μπορεί να δηλώσει ένας καθηγητής είναι η <strong><?php echo esc_html( dgn_parse_date( (int) $s['min_notice'] > 0 ? dgn_earliest_allowed( (int) $s['min_notice'], $s ) : dgn_today() )->format( 'd/m/Y' ) ); ?></strong>.</p>
 				</td>
 			</tr>
 			<tr>
@@ -702,13 +777,13 @@ function dgn_admin_tab_settings() {
 		var form = document.querySelector( 'form.dgn-settings' );
 		if ( ! form ) return;
 		// Κάθε γραμμή είναι ενεργή μόνο για τον τρόπο εισόδου της· οι Εκπαιδευτικοί για όλους εκτός από ΠΣΔ.
-		var rows = { code: form.querySelector( 'tr.dgn-code-row' ), sso: form.querySelector( 'tr.dgn-sso-row' ), teachers: form.querySelector( 'tr.dgn-teachers-row' ) };
+		var rows = { code: form.querySelector( 'tr.dgn-code-row' ), sso: form.querySelector( 'tr.dgn-sso-row' ), ssoadm: form.querySelector( 'tr.dgn-ssoadm-row' ), users: form.querySelector( 'tr.dgn-users-row' ), teachers: form.querySelector( 'tr.dgn-teachers-row' ) };
 		function sync() {
 			var cur = ( form.querySelector( 'input[name=access]:checked' ) || {} ).value;
 			Object.keys( rows ).forEach( function ( k ) {
 				var row = rows[ k ];
 				if ( ! row ) return;
-				var off = 'teachers' === k ? 'sso' === cur : cur !== k;
+				var off = 'teachers' === k ? 'sso' === cur : ( 'ssoadm' === k ? 'sso' !== cur : cur !== k );
 				row.classList.toggle( 'dgn-off', off );
 				row.querySelectorAll( 'input, textarea, select' ).forEach( function ( el ) { el.disabled = off; } );
 			} );
@@ -845,6 +920,15 @@ function dgn_admin_settings_css() {
 		.dgn-settings tr.dgn-code-row > th, .dgn-settings tr.dgn-code-row > td { padding-top: 6px; }
 		/* Γραμμή που δεν αφορά τον τρέχοντα «Τρόπο εισόδου»: γκρι και ανενεργή. */
 		.dgn-settings tr.dgn-off > th, .dgn-settings tr.dgn-off > td { opacity: .5; }
+		/* Διαχειριστές Exams Planner (1.14.0). */
+		.dgn-settings .dgn-admin-item { display: flex; gap: 14px; align-items: center; margin: 6px 0 0; }
+		.dgn-settings .dgn-admin-item > span { font-weight: 600; }
+		.dgn-settings .dgn-admin-new { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+		.dgn-settings .dgn-admin-new .regular-text { width: 16em; }
+		.dgn-settings .dgn-admin-new input[name=admins_sso_new_label] { width: 27em; max-width: 100%; }
+		.dgn-settings .dgn-userpick { max-height: 220px; overflow: auto; border: 1px solid #c3c4c7; background: #fff; padding: 6px 10px; max-width: 460px; }
+		.dgn-settings .dgn-userpick label { display: block; line-height: 1.9; }
+		.dgn-settings .dgn-userpick small { color: #646970; }
 		/* Καθηγητές με ΠΣΔ: γκρι όλα εκτός από το πλαίσιο που εξηγεί γιατί. */
 		.dgn-settings tr.dgn-teachers-row.dgn-off > td { opacity: 1; }
 		.dgn-settings tr.dgn-teachers-row.dgn-off > td > :not(.dgn-sso-note) { opacity: .5; }
@@ -858,7 +942,7 @@ function dgn_admin_settings_css() {
 		/* Σύνδεση με ΠΣΔ: κενό ανάμεσα στις ομάδες πεδίων· οι σημειώσεις χωριστά, κάτω από μια λεπτή γραμμή. */
 		.dgn-settings .dgn-group { margin: 0 0 16px; }
 		.dgn-settings .dgn-group label { line-height: 2; }
-		.dgn-settings .dgn-notes { border-top: 1px solid #dcdcde; padding-top: 10px; margin-top: 4px; }
+		.dgn-settings .dgn-notes { margin-top: 10px; }
 		.dgn-settings .dgn-notes p.description { margin: 0 0 8px; }
 		.dgn-settings .dgn-strength { margin: 6px 0 4px; font-weight: 600; }
 		.dgn-settings .dgn-strength.ok { color: #00a32a; }
@@ -870,7 +954,10 @@ function dgn_admin_settings_css() {
 		.dgn-settings .dgn-n { background: #2271b1; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
 		.dgn-settings .dgn-sec .form-table { margin: 0; }
 		.dgn-settings .dgn-sec .form-table th { padding-left: 16px; }
-		.dgn-settings .dgn-sec .form-table tr + tr > th, .dgn-settings .dgn-sec .form-table tr + tr > td { border-top: 1px solid #f0f0f1; }
+		.dgn-settings .dgn-sec .form-table tr + tr > th, .dgn-settings .dgn-sec .form-table tr + tr > td { border-top: 1px solid #c3c4c7; }
+		.dgn-settings .dgn-sec .form-table > tbody > tr > th, .dgn-settings .dgn-sec .form-table > tbody > tr > td { padding-top: 22px; padding-bottom: 22px; }
+		.dgn-settings .dgn-sec .form-table > tbody > tr > th { font-size: 14px; color: #1d2327; }
+		.dgn-settings .dgn-sec .form-table > tbody > tr > th small { font-size: 12px; color: #50575e; }
 		/* Όλες οι λίστες και τα πεδία κειμένου στο ίδιο πλάτος, όσο χρειάζεται για να χωράει μία γραμμή αργιών· στο κινητό όσο η οθόνη. */
 		.dgn-settings textarea.dgn-list, .dgn-settings input.regular-text { width: 31em; max-width: 100%; box-sizing: border-box; }
 		@media (max-width: 782px) { .dgn-settings textarea.dgn-list, .dgn-settings input.regular-text { width: 100%; } }
