@@ -86,6 +86,16 @@
 .dgn-app .dgn-msg.dgn-err { color: var(--dgn-danger); font-weight: 600; }
 .dgn-app .dgn-msg.dgn-ok { color: var(--dgn-ok); font-weight: 600; }
 
+/* Ειδοποίηση πριν τη δήλωση (π.χ. δράση εντός σχολείου): μέσα στη σελίδα, κάτω από τη φόρμα. */
+.dgn-app .dgn-notice {
+  box-sizing: border-box; background: var(--dgn-surface); border: 1px solid var(--dgn-line); border-left: 4px solid var(--dgn-accent); border-radius: 12px;
+  padding: 12px 14px; margin: 8px 0; font-size: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.dgn-app .dgn-notice p { margin: 0; }
+.dgn-app .dgn-notice .dgn-notice-q { font-weight: 600; }
+.dgn-app .dgn-notice .dgn-notice-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dgn-app .dgn-notice[hidden] { display: none; }
+
 /* Πλαίσιο λεπτομερειών (καθηγητές): κολλημένο στο κάτω μέρος της οθόνης, ώστε να φαίνεται όπου κι αν έχει κυλήσει η σελίδα. */
 .dgn-app .dgn-detail {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 99999;

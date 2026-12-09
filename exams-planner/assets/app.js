@@ -336,6 +336,7 @@
   var head = el('div', { class: 'dgn-head', hidden: true }, [rule]);
   var top = el('div', { class: 'dgn-top' });
   var msg = el('p', { class: 'dgn-msg', role: 'status', 'aria-live': 'polite' });
+  var notice = el('div', { class: 'dgn-notice', hidden: true, role: 'status', 'aria-live': 'polite' });
   var detail = el('div', { class: 'dgn-detail', hidden: true, role: 'status', 'aria-live': 'polite' });
   var mLabel = el('h3', { class: 'dgn-month' });
   var prevBtn = el('button', { type: 'button', class: 'dgn-nav', 'aria-label': 'Προηγούμενος μήνας', text: '‹', onclick: function () { shiftMonth(-1); } });
@@ -371,7 +372,7 @@
   var view = el('div', { class: 'dgn-view' }, [bar, upcomingBox, calBtn]);
   var tableBox = el('div', { class: 'dgn-tablebox' });
   var foot = el('div', { class: 'dgn-foot' });
-  [head, top, msg, detail, view, tableBox, foot, auth].forEach(function (n) { root.appendChild(n); });
+  [head, top, msg, notice, detail, view, tableBox, foot, auth].forEach(function (n) { root.appendChild(n); });
   // Αν η γραμμή μήνα · τμήματος · υπομνήματος δεν χωράει σε μία σειρά (π.χ. tablet),
   // τα στοιχεία μπαίνουν το ένα κάτω από το άλλο, κεντραρισμένα, αντί να «σπάσουν» άτσαλα.
   function fitBar() {
@@ -465,6 +466,7 @@
   /* ---------- πάνω μέρος: είσοδος ή φόρμα ---------- */
   var f = {};
   function renderTop() {
+    closeNotice();
     top.textContent = '';
     foot.textContent = '';
     auth.textContent = '';
@@ -509,6 +511,9 @@
       f.teacherLabel,
       f.btn
     ]);
+    // Αν αλλάξει οποιοδήποτε πεδίο, η ειδοποίηση δεν ισχύει πια για αυτό που βλέπει ο χρήστης.
+    form2.addEventListener('input', closeNotice);
+    form2.addEventListener('change', closeNotice);
     top.appendChild(form2);
 
     var tips = ['Πατήστε ένα κενό κελί για να συμπληρωθούν τμήμα και ημερομηνία.'];
@@ -668,9 +673,20 @@
     if (tooSoon(date)) { setMsg(tooSoonMsg(), 'err'); return; }
     if (!inSchoolYear(date) && !isAdmin()) { setMsg('Η ημερομηνία είναι εκτός του τρέχοντος σχολικού έτους (' + short(cfg.syStart) + '/' + cfg.syStart.slice(0, 4) + ' – ' + short(cfg.syEnd) + '/' + cfg.syEnd.slice(0, 4) + ').', 'err'); return; }
 
-    state.busy = true; f.btn.disabled = true; setMsg('Αποθήκευση…');
     lsSet('dgn_teacher', rememberedDevice() ? teacher : null);
-    api('POST', 'exams', { body: { cls: cls, date: date, subject: subject, teacher: teacher } }).then(function (data) {
+    post({ cls: cls, date: date, subject: subject, teacher: teacher }, false);
+  }
+
+  // Αποστολή της δήλωσης. Αν κάποιο σύστημα (π.χ. το Draseis Planner) έχει να ειδοποιήσει τον καθηγητή,
+  // ο διακομιστής απαντά dgn_confirm χωρίς να αποθηκεύσει· ο καθηγητής επιλέγει αν θα συνεχίσει (confirm = 1).
+  function post(payload, confirmed) {
+    if (state.busy) return;
+    var cls = payload.cls, date = payload.date, subject = payload.subject, d = parse(date);
+    state.busy = true; f.btn.disabled = true; setMsg('Αποθήκευση…');
+    var body = { cls: cls, date: date, subject: subject, teacher: payload.teacher };
+    if (confirmed) body.confirm = 1;
+    api('POST', 'exams', { body: body }).then(function (data) {
+      closeNotice();
       if (data.deleteKey) { state.keys[data.id] = data.deleteKey; lsSet('dgn_keys', JSON.stringify(state.keys)); }
       setMsg('Δηλώθηκε: ' + subject + ', ' + cls + ', ' + longDate(date) + '.', 'ok');
       // Μετά τη δήλωση: μόνο το μήνυμα· χωρίς πλαίσιο λεπτομερειών. Το νέο κελί απλώς τονίζεται.
@@ -679,10 +695,29 @@
       loadUpcoming();
       return load();
     }).catch(function (err) {
+      if (err.code === 'dgn_confirm') { setMsg(''); showNotice(err.message, payload); return; }
+      closeNotice();
       if (err.code === 'dgn_code_required') { state.token = null; tokenSet(null); state.level = 'public'; renderTop(); }
       setMsg(err.message, 'err');
       load();
     }).then(function () { state.busy = false; if (f.btn) f.btn.disabled = false; });
+  }
+
+  function closeNotice() { notice.hidden = true; notice.textContent = ''; }
+  function showNotice(text, payload) {
+    notice.textContent = '';
+    String(text || '').split('\n').forEach(function (line) {
+      line = line.trim();
+      if (line) notice.appendChild(el('p', { text: line }));
+    });
+    notice.appendChild(el('p', { class: 'dgn-notice-q', text: 'Βεβαιωθείτε ότι το διαγώνισμα δεν γίνεται τις ίδιες ώρες. Θέλετε να το δηλώσετε;' }));
+    var cancel = el('button', { type: 'button', class: 'dgn-ghost', text: 'Άκυρο', onclick: function () { closeNotice(); } });
+    notice.appendChild(el('div', { class: 'dgn-notice-actions' }, [
+      el('button', { type: 'button', class: 'dgn-primary', text: 'Δήλωση διαγωνίσματος', onclick: function () { closeNotice(); post(payload, true); } }),
+      cancel
+    ]));
+    notice.hidden = false;
+    cancel.focus();
   }
 
   function remove(e) {

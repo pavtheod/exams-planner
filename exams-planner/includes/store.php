@@ -155,7 +155,7 @@ function dgn_exam_rules_error( $cls, $day, $week, $before_id = 0 ) {
  *
  * @return array|WP_Error Η νέα δήλωση.
  */
-function dgn_exam_create( $cls, DateTimeImmutable $date, $subject, $teacher, $user_id, $delete_hash, $actor ) {
+function dgn_exam_create( $cls, DateTimeImmutable $date, $subject, $teacher, $user_id, $delete_hash, $actor, $confirmed = false ) {
 	global $wpdb;
 	$s      = dgn_settings();
 	$t      = dgn_table( 'exams' );
@@ -182,7 +182,8 @@ function dgn_exam_create( $cls, DateTimeImmutable $date, $subject, $teacher, $us
 		// Το φίλτρο επιστρέφει κενό '' (επιτρέπεται) ή το μήνυμα προς τον χρήστη (δεν επιτρέπεται).
 		// Μόνο μη κενό κείμενο μπλοκάρει: ένα λάθος φίλτρο που επιστρέφει false/null δεν κλειδώνει όλες τις δηλώσεις.
 		// Για ομάδα ρωτάμε και για τα τμήματά της (ή για όλα τα τμήματα της τάξης, αν δεν έχουν επιλεγεί), γιατί οι μαθητές της είναι μαθητές αυτών των τμημάτων.
-		foreach ( array_merge( array( $cls ), $is_group ? $other : array() ) as $ask ) {
+		$asks = array_merge( array( $cls ), $is_group ? $other : array() );
+		foreach ( $asks as $ask ) {
 			$blocked = apply_filters( 'dgn_exam_blocked', '', $ask, $day );
 			if ( is_string( $blocked ) && '' !== trim( $blocked ) ) {
 				return new WP_Error( 'dgn_blocked', trim( $blocked ), array( 'status' => 409 ) );
@@ -191,6 +192,27 @@ function dgn_exam_create( $cls, DateTimeImmutable $date, $subject, $teacher, $us
 		$rule = dgn_exam_rules_error( $cls, $day, $week );
 		if ( $rule ) {
 			return $rule;
+		}
+		// Ειδοποίηση χωρίς μπλοκάρισμα (π.χ. δράση εντός σχολείου του Draseis Planner): ο καθηγητής την βλέπει πριν
+		// την αποθήκευση και επιβεβαιώνει. Ρωτάμε τα ίδια τμήματα με το dgn_exam_blocked· οι ίδιες γραμμές μετρούν μία φορά.
+		// Μετά από επιβεβαίωση ($confirmed) δεν ξαναρωτάμε· οι κανόνες παραπάνω ισχύουν πάντα.
+		if ( ! $confirmed ) {
+			$notes = array();
+			foreach ( $asks as $ask ) {
+				$notice = apply_filters( 'dgn_exam_notice', '', $ask, $day );
+				if ( is_string( $notice ) && '' !== trim( $notice ) ) {
+					foreach ( preg_split( '/\r\n|\r|\n/', trim( $notice ) ) as $line ) {
+						$line = trim( $line );
+						if ( '' !== $line ) {
+							$notes[] = $line;
+						}
+					}
+				}
+			}
+			$notes = array_values( array_unique( $notes ) );
+			if ( $notes ) {
+				return new WP_Error( 'dgn_confirm', implode( "\n", $notes ), array( 'status' => 409 ) );
+			}
 		}
 		$row = array(
 			'cls'         => $cls,

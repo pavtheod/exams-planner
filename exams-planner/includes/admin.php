@@ -176,7 +176,7 @@ function dgn_admin_draseis_row() {
 						<label style="margin-right:18px"><input type="radio" name="draseis_link" value="yes" <?php checked( $dl, 'yes' ); ?>> <strong>Ναι</strong>, συνδεδεμένα</label>
 						<label><input type="radio" name="draseis_link" value="no" <?php checked( $dl, 'no' ); ?>> <strong>Όχι</strong>, ανεξάρτητα</label>
 					</fieldset>
-					<p class="description">Όταν είναι συνδεδεμένα, το Draseis Planner χρησιμοποιεί τα τμήματα αυτής της σελίδας και δεν επιτρέπει διαγώνισμα και δράση για το ίδιο τμήμα την ίδια ημέρα.</p>
+					<p class="description">Όταν είναι συνδεδεμένα, το Draseis Planner χρησιμοποιεί τα τμήματα αυτής της σελίδας και δεν επιτρέπει διαγώνισμα και δράση εκτός σχολείου για το ίδιο τμήμα την ίδια ημέρα. Αν το τμήμα έχει δράση εντός σχολείου, ο καθηγητής ειδοποιείται πριν δηλώσει το διαγώνισμα.</p>
 				</td>
 			</tr>
 	<?php

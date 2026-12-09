@@ -139,7 +139,7 @@ function dgn_rest_list( WP_REST_Request $r ) {
 	return $res;
 }
 
-/** POST /exams {cls, date, subject, teacher} */
+/** POST /exams {cls, date, subject, teacher, confirm?} */
 function dgn_rest_create( WP_REST_Request $r ) {
 	$s   = dgn_settings();
 	$who = dgn_whoami( $r );
@@ -234,7 +234,9 @@ function dgn_rest_create( WP_REST_Request $r ) {
 	}
 	$actor = $who['user_id'] ? ( 'admin' === $who['level'] ? 'Διαχειριστής: ' : 'Χρήστης: ' ) . $who['name'] : ( '' !== $who['uidh'] ? 'ΠΣΔ: ' . $who['name'] : 'Κωδικός καθηγητών' );
 
-	$row = dgn_exam_create( $cls, $date, $subject, $teacher, $who['user_id'], $delete_hash, $actor );
+	// «confirm» = ο καθηγητής είδε και αποδέχτηκε τις ειδοποιήσεις (φίλτρο dgn_exam_notice)· δεν παρακάμπτει κανέναν κανόνα.
+	$confirmed = in_array( $r->get_param( 'confirm' ), array( 1, '1', true ), true );
+	$row       = dgn_exam_create( $cls, $date, $subject, $teacher, $who['user_id'], $delete_hash, $actor, $confirmed );
 	if ( is_wp_error( $row ) ) {
 		return $row;
 	}
