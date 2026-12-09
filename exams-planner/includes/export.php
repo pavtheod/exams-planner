@@ -171,6 +171,10 @@ function dgn_build_xlsx( array $data, $sheet_title ) {
  * Γενικό .xlsx: $columns = [ [επικεφαλίδα, πλάτος, 'text'|'date'|'datetime'], … ], $rows = [ [τιμές με την ίδια σειρά], … ].
  */
 function dgn_build_xlsx_table( array $columns, array $rows, $sheet_title ) {
+	// Η wp_tempnam() ανήκει στο wp-admin και δεν είναι φορτωμένη στα αιτήματα REST (λήψη από τη σελίδα).
+	if ( ! function_exists( 'wp_tempnam' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+	}
 	$tmp = wp_tempnam( 'dgn-export' );
 	if ( ! $tmp ) {
 		return false;
