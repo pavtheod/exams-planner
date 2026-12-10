@@ -641,7 +641,7 @@ function dgn_admin_tab_settings() {
 					<details class="dgn-notes"><summary>Οδηγίες για το αίτημα στο ΠΣΔ</summary>
 						<p class="description">1. Κατεβάστε το <a href="<?php echo esc_url( 'https://github.com/pavtheod/exams-planner/raw/main/docs/PSD-SSO-Exams-Planner.docx' ); ?>" target="_blank" rel="noopener noreferrer">έντυπο του ΠΣΔ για το Exams Planner</a>.</p>
 						<p class="description">2. Συμπληρώστε τα στοιχεία του σχολείου σας στα κελιά του πίνακα που έχουν πράσινο και κίτρινο χρώμα.</p>
-						<p class="description">3. Υπογράψτε το ηλεκτρονικά και στείλτε το στο help desk του ΠΣΔ, με τίτλο «Αίτημα εγγραφής υπηρεσίας στην Κεντρική Υπηρεσία Πιστοποίησης (SSO)».</p>
+						<p class="description">3. Υπογράψτε το ηλεκτρονικά και υποβάλετε αίτημα στο help desk του ΠΣΔ, επισυνάπτοντας το έντυπο.<br><strong>Σύντομη περιγραφή:</strong> «Εγγραφή υπηρεσίας στην Κεντρική Υπηρεσία Πιστοποίησης (SSO)»<br><strong>Αναλυτική περιγραφή:</strong> «Επισυνάπτεται το συμπληρωμένο και υπογεγραμμένο έντυπο για την εγγραφή της υπηρεσίας «Προγραμματισμός Διαγωνισμάτων» στην Κεντρική Υπηρεσία Πιστοποίησης (SSO).»</p>
 						<p class="description">4. Όταν το ΠΣΔ απαντήσει, επιλέξτε παραπάνω τον διακομιστή στον οποίο εγγράφηκε η υπηρεσία σας.</p>
 					</details>
 				</td>
