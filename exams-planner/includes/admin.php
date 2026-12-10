@@ -638,10 +638,11 @@ function dgn_admin_tab_settings() {
 					<input id="dgn-sso-units" name="sso_units" class="regular-text" value="<?php echo esc_attr( $s['sso_units'] ); ?>"></p>
 					<p class="dgn-group"><label for="dgn-sso-roles"><strong>Ρόλοι που επιτρέπονται</strong> (τιμές του umdobject)</label><br>
 					<input id="dgn-sso-roles" name="sso_roles" class="regular-text" value="<?php echo esc_attr( $s['sso_roles'] ); ?>"></p>
-					<details class="dgn-notes"><summary>Οδηγίες για την αίτηση στο ΠΣΔ</summary>
-						<p class="description">Στο ΠΣΔ ζητήστε τα attributes: <code>uid, sn, umdobject, edupersonorgunitdn:gsnunitcode:extended</code>.</p>
-						<p class="description">Οι απορρίψεις εισόδου (π.χ. μαθητής ή καθηγητής άλλου σχολείου) φαίνονται στο «Ιστορικό» με τον ρόλο και τους κωδικούς μονάδας, χωρίς ονόματα.</p>
-						<p class="description">Διεύθυνση που θα στέλνεται στο ΠΣΔ: <code><?php echo esc_html( dgn_sso_service_url( $s ) ); ?></code></p>
+					<details class="dgn-notes"><summary>Οδηγίες για το αίτημα στο ΠΣΔ</summary>
+						<p class="description">1. Κατεβάστε το <a href="<?php echo esc_url( 'https://github.com/pavtheod/exams-planner/raw/main/docs/PSD-SSO-Exams-Planner.docx' ); ?>" target="_blank" rel="noopener noreferrer">έντυπο του ΠΣΔ για το Exams Planner</a>.</p>
+						<p class="description">2. Συμπληρώστε τα στοιχεία του σχολείου σας στα κελιά του πίνακα που έχουν πράσινο και κίτρινο χρώμα.</p>
+						<p class="description">3. Υπογράψτε το ηλεκτρονικά και στείλτε το στο help desk του ΠΣΔ, με τίτλο «Αίτημα εγγραφής υπηρεσίας στην Κεντρική Υπηρεσία Πιστοποίησης (SSO)».</p>
+						<p class="description">4. Όταν το ΠΣΔ απαντήσει, επιλέξτε παραπάνω τον διακομιστή στον οποίο εγγράφηκε η υπηρεσία σας.</p>
 					</details>
 				</td>
 			</tr>
@@ -663,7 +664,7 @@ function dgn_admin_tab_settings() {
 						<details class="dgn-notes"><summary>Πώς λειτουργεί</summary>
 						<p class="description">Ο χρήστης που ορίζεται εδώ, όταν συνδέεται με τον προσωπικό του λογαριασμό στο ΠΣΔ, αποκτά πρόσβαση στη λειτουργία «Διεύθυνση» και μπορεί να διαχειρίζεται τα διαγωνίσματα, χωρίς να χρειάζεται να είναι διαχειριστής του WordPress.</p>
 						<p class="description">Οι «Ρυθμίσεις» και ο «Πίνακας Ελέγχου» του Exams Planner παραμένουν διαθέσιμα μόνο στους διαχειριστές του WordPress.</p>
-						<p class="description">Για λόγους ασφάλειας, το όνομα χρήστη ΠΣΔ δεν εμφανίζεται μετά την αποθήκευση· εμφανίζεται μόνο η ετικέτα που έχετε ορίσει.</p>
+						<p class="description">Για λόγους ασφάλειας, μετά την αποθήκευση δεν εμφανίζεται το όνομα χρήστη ΠΣΔ, αλλά μόνο η ετικέτα που έχετε ορίσει.</p>
 						<p class="description"><strong>Αφαίρεση διαχειριστή:</strong> Επιλέξτε «Αφαίρεση» δίπλα στον αντίστοιχο χρήστη και πατήστε «Αποθήκευση» στο τέλος της σελίδας.</p>
 						</details>
 					</div>
