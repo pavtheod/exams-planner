@@ -41,6 +41,7 @@ function dgn_default_settings() {
 		'holidays_auto'  => 1,  // 1 = νέα συμπλήρωση αυτόματα σε κάθε νέα σχολική χρονιά
 		'holidays_local' => '', // τοπικές αργίες· «ΜΜ-ΗΗ» = κάθε χρόνο
 		'holidays_eves_done' => 1, // οι σχολικές εορτές περιλαμβάνονται ήδη (βλ. dgn_add_missing_eves())
+		'holidays_labels_done' => 1, // οι ετικέτες «Διακοπές Χριστουγέννων/Πάσχα» ισχύουν ήδη (βλ. dgn_rename_holiday_labels())
 		'weekly_max'  => 3,
 		'access'      => 'code',   // 'code' = κοινός κωδικός, 'users' = λογαριασμοί WordPress, 'sso' = λογαριασμοί ΠΣΔ
 		'sso_service' => '',       // Διεύθυνση υπηρεσίας όπως δηλώθηκε στο ΠΣΔ (κενό = η σελίδα της εφαρμογής)
@@ -358,11 +359,29 @@ function dgn_settings() {
 			}
 		}
 	}
+	if ( empty( $s['holidays_labels_done'] ) ) {
+		// Μία φορά (από 1.14.4): οι ετικέτες «Χριστούγεννα» και «Πάσχα» γίνονται «Διακοπές Χριστουγέννων» και
+		// «Διακοπές Πάσχα». Αλλάζει μόνο η ετικέτα που είναι ακριβώς αυτή· ημερομηνίες και άλλες γραμμές μένουν ως έχουν.
+		$s['holidays_labels_done'] = 1;
+		$changed                   = true;
+		foreach ( array( 'holidays', 'holidays_local' ) as $k ) {
+			if ( isset( $s[ $k ] ) && is_string( $s[ $k ] ) ) {
+				$s[ $k ] = dgn_rename_holiday_labels( $s[ $k ] );
+			}
+		}
+	}
 	if ( $changed ) {
 		update_option( DGN_OPTION, $s, false );
 	}
 	$cache = array_merge( dgn_default_settings(), $s );
 	return $cache;
+}
+
+/** Μετονομάζει τις ετικέτες αργιών «Χριστούγεννα» και «Πάσχα» (μόνο όπου η ετικέτα είναι ακριβώς αυτή). */
+function dgn_rename_holiday_labels( $text ) {
+	$text = preg_replace( '/(\|[ \t]*)Χριστούγεννα[ \t]*(\r?)$/mu', '$1Διακοπές Χριστουγέννων$2', (string) $text );
+	$text = preg_replace( '/(\|[ \t]*)Πάσχα[ \t]*(\r?)$/mu', '$1Διακοπές Πάσχα$2', (string) $text );
+	return $text;
 }
 
 /**
@@ -400,11 +419,11 @@ function dgn_national_holidays_text( $sy ) {
 		array( $e25, "$e25 | Σχολική εορτή (25η Μαρτίου)" ),
 		array( "$sy-10-28", "$sy-10-28 | 28η Οκτωβρίου" ),
 		array( "$sy-11-17", "$sy-11-17 | Πολυτεχνείο" ),
-		array( "$sy-12-24", "$sy-12-24 έως $n-01-07 | Χριστούγεννα" ),
+		array( "$sy-12-24", "$sy-12-24 έως $n-01-07 | Διακοπές Χριστουγέννων" ),
 		array( "$n-01-30", "$n-01-30 | Τριών Ιεραρχών" ),
 		array( $f( $e->modify( '-48 days' ) ), $f( $e->modify( '-48 days' ) ) . ' | Καθαρά Δευτέρα' ),
 		array( "$n-03-25", "$n-03-25 | 25η Μαρτίου" ),
-		array( $f( $e->modify( '-6 days' ) ), $f( $e->modify( '-6 days' ) ) . ' έως ' . $f( $e->modify( '+7 days' ) ) . ' | Πάσχα' ),
+		array( $f( $e->modify( '-6 days' ) ), $f( $e->modify( '-6 days' ) ) . ' έως ' . $f( $e->modify( '+7 days' ) ) . ' | Διακοπές Πάσχα' ),
 		array( "$n-05-01", "$n-05-01 | Πρωτομαγιά" ),
 		array( $f( $e->modify( '+50 days' ) ), $f( $e->modify( '+50 days' ) ) . ' | Αγίου Πνεύματος' ),
 	);
