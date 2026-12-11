@@ -176,7 +176,7 @@ function dgn_admin_draseis_row() {
 						<label style="margin-right:18px"><input type="radio" name="draseis_link" value="yes" <?php checked( $dl, 'yes' ); ?>> <strong>Ναι</strong>, συνδεδεμένα</label>
 						<label><input type="radio" name="draseis_link" value="no" <?php checked( $dl, 'no' ); ?>> <strong>Όχι</strong>, ανεξάρτητα</label>
 					</fieldset>
-					<p class="description">Όταν είναι συνδεδεμένα, το Draseis Planner χρησιμοποιεί τα τμήματα αυτής της σελίδας και δεν επιτρέπει διαγώνισμα και δράση εκτός σχολείου για το ίδιο τμήμα την ίδια ημέρα. Αν το τμήμα έχει δράση εντός σχολείου, ο καθηγητής ειδοποιείται πριν δηλώσει το διαγώνισμα.</p>
+					<p class="description">Όταν είναι συνδεδεμένα, το Draseis Planner χρησιμοποιεί τα τμήματα αυτής της σελίδας και δεν επιτρέπει διαγώνισμα και δράση εκτός σχολείου για το ίδιο τμήμα την ίδια ημέρα. Αν το τμήμα έχει δράση εντός σχολείου, ο εκπαιδευτικός ειδοποιείται πριν δηλώσει το διαγώνισμα.</p>
 				</td>
 			</tr>
 	<?php
@@ -446,7 +446,7 @@ function dgn_admin_notice( $msg ) {
 		'savedbad'   => array( 'warning', 'Οι ρυθμίσεις αποθηκεύτηκαν, αλλά κάποιες γραμμές στις αργίες δεν αναγνωρίστηκαν και αγνοούνται (δείτε παρακάτω).' ),
 		'noclasses'  => array( 'error', 'Δεν αποθηκεύτηκε: γράψτε τουλάχιστον ένα τμήμα.' ),
 		'nosubjects' => array( 'error', 'Δεν αποθηκεύτηκε: γράψτε τουλάχιστον ένα μάθημα.' ),
-		'weakcode'   => array( 'error', 'Δεν αποθηκεύτηκε: ο κωδικός καθηγητών πρέπει να έχει τουλάχιστον 8 λατινικούς χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα # $ ! %.' ),
+		'weakcode'   => array( 'error', 'Δεν αποθηκεύτηκε: ο κωδικός εκπαιδευτικών πρέπει να έχει τουλάχιστον 8 λατινικούς χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα # $ ! %.' ),
 		'deleted'    => array( 'success', 'Η δήλωση διαγράφηκε.' ),
 		'purged'     => array( 'success', sprintf( 'Διαγράφηκαν %d δηλώσεις.', isset( $_GET['n'] ) ? (int) $_GET['n'] : 0 ) ),
 		'purgefail'  => array( 'error', 'Η εκκαθάριση δεν έγινε: γράψτε ΔΙΑΓΡΑΦΗ με κεφαλαία και επιλέξτε ημερομηνία.' ),
@@ -520,7 +520,7 @@ function dgn_admin_tab_settings() {
 	<?php $pages = dgn_app_pages(); ?>
 	<?php if ( ! $pages ) : ?>
 		<div class="notice notice-warning inline" style="margin:16px 0;max-width:780px;padding:10px 14px">
-			<p style="margin:.3em 0 .6em"><strong>Το πρόγραμμα δεν εμφανίζεται ακόμα στην ιστοσελίδα.</strong> Για να το δουν καθηγητές, μαθητές και γονείς:</p>
+			<p style="margin:.3em 0 .6em"><strong>Το πρόγραμμα δεν εμφανίζεται ακόμα στην ιστοσελίδα.</strong> Για να το δουν εκπαιδευτικοί, μαθητές και γονείς:</p>
 			<ol style="margin:0 0 .6em 1.6em;line-height:1.9">
 				<li>Πατήστε <strong>Δημιουργία σελίδας</strong>: ανοίγει έτοιμη η σελίδα «Προγραμματισμός Διαγωνισμάτων».</li>
 				<li>Στη σελίδα που ανοίγει, πατήστε <strong>Δημοσίευση</strong>.</li>
@@ -538,12 +538,12 @@ function dgn_admin_tab_settings() {
 			<?php foreach ( $pages as $p ) : ?>
 				<strong>Σελίδα προγράμματος:</strong> <a href="<?php echo esc_url( get_permalink( $p ) ); ?>" target="_blank"><?php echo esc_html( get_permalink( $p ) ); ?></a><br>
 				<?php if ( 'code' === $s['access'] ) : ?>
-					<strong>Σελίδα εισόδου καθηγητών:</strong> <a href="<?php echo esc_url( add_query_arg( 'dgn', 'login', get_permalink( $p ) ) ); ?>" target="_blank"><?php echo esc_html( add_query_arg( 'dgn', 'login', get_permalink( $p ) ) ); ?></a><br>
+					<strong>Σελίδα εισόδου εκπαιδευτικών:</strong> <a href="<?php echo esc_url( add_query_arg( 'dgn', 'login', get_permalink( $p ) ) ); ?>" target="_blank"><?php echo esc_html( add_query_arg( 'dgn', 'login', get_permalink( $p ) ) ); ?></a><br>
 				<?php endif; ?>
 			<?php endforeach; ?>
 		<?php endif; ?>
 		<?php if ( 'code' === $s['access'] ) : ?>
-			<strong>Κωδικός καθηγητών:</strong> <code style="font-size:15px"><?php echo esc_html( $s['code'] ); ?></code><br>
+			<strong>Κωδικός εκπαιδευτικών:</strong> <code style="font-size:15px"><?php echo esc_html( $s['code'] ); ?></code><br>
 		<?php endif; ?>
 		<span style="color:#646970">Αν χρησιμοποιείτε plugin cache (π.χ. WP Fastest Cache, LiteSpeed, WP Rocket), εξαιρέστε <?php
 		// Το όνομα (slug) της σελίδας όπως είναι στη διεύθυνσή της, π.χ. «exams-planner».
@@ -591,34 +591,34 @@ function dgn_admin_tab_settings() {
 				<th scope="row"><label for="dgn-school">Όνομα σχολείου</label></th>
 				<td>
 					<input id="dgn-school" name="school_name" class="regular-text" value="<?php echo esc_attr( $s['school_name'] ); ?>">
-					<p class="description">Δεν εμφανίζεται στη σελίδα. Χρησιμοποιείται μόνο όταν οι καθηγητές μπαίνουν με κοινό κωδικό. Με αυτό το όνομα αποθηκεύεται στον browser τους ο κωδικός.</p>
+					<p class="description">Δεν εμφανίζεται στη σελίδα. Χρησιμοποιείται μόνο όταν οι εκπαιδευτικοί μπαίνουν με κοινό κωδικό. Με αυτό το όνομα αποθηκεύεται στον browser τους ο κωδικός.</p>
 				</td>
 			</tr>
 			<?php dgn_admin_draseis_row(); dgn_admin_section1_rows( $s, $form_groups ); ?>
 			</table>
 		</div>
 		<div class="dgn-sec">
-			<h2 class="dgn-sec-h"><span class="dgn-n">2</span>Είσοδος καθηγητών <small>ποιοι και πώς κάνουν δηλώσεις</small></h2>
+			<h2 class="dgn-sec-h"><span class="dgn-n">2</span>Είσοδος εκπαιδευτικών <small>ποιοι και πώς κάνουν δηλώσεις</small></h2>
 			<table class="form-table" role="presentation">
 			<tr class="dgn-access-row">
 				<th scope="row">Τρόπος εισόδου</th>
 				<td>
 					<fieldset>
-						<label><input type="radio" name="access" value="sso" <?php checked( $s['access'], 'sso' ); ?>> Με τον <strong>λογαριασμό ΠΣΔ (sch.gr)</strong>, μόνο καθηγητές της σχολικής μονάδας με εγγραφή στο ΠΣΔ</label><br>
+						<label><input type="radio" name="access" value="sso" <?php checked( $s['access'], 'sso' ); ?>> Με τον <strong>λογαριασμό ΠΣΔ (sch.gr)</strong>, μόνο εκπαιδευτικοί της σχολικής μονάδας με εγγραφή στο ΠΣΔ</label><br>
 						<label><input type="radio" name="access" value="users" <?php checked( $s['access'], 'users' ); ?>> Με <strong>λογαριασμό στην ιστοσελίδα</strong> (Χρήστες του WordPress), αφού συνδεθούν σε αυτόν</label><br>
 						<?php if ( dgn_open_registration() ) : ?>
-							<div class="dgn-danger" style="margin:4px 0 8px 24px"><strong>Προσοχή:</strong> η ιστοσελίδα επιτρέπει σε οποιονδήποτε να φτιάξει λογαριασμό (Ρυθμίσεις → Γενικά → «Οποιοσδήποτε μπορεί να εγγραφεί»). Για ασφάλεια, με αυτόν τον τρόπο εισόδου δεν γίνονται δεκτοί ως καθηγητές οι λογαριασμοί με τον ρόλο των νέων εγγραφών (Συνδρομητής). Δώστε στους καθηγητές ρόλο Συνεργάτη ή ανώτερο, ή κλείστε την ελεύθερη εγγραφή.</div>
+							<div class="dgn-danger" style="margin:4px 0 8px 24px"><strong>Προσοχή:</strong> η ιστοσελίδα επιτρέπει σε οποιονδήποτε να φτιάξει λογαριασμό (Ρυθμίσεις → Γενικά → «Οποιοσδήποτε μπορεί να εγγραφεί»). Για ασφάλεια, με αυτόν τον τρόπο εισόδου δεν γίνονται δεκτοί ως εκπαιδευτικοί οι λογαριασμοί με τον ρόλο των νέων εγγραφών (Συνδρομητής). Δώστε στους εκπαιδευτικούς ρόλο Συνεργάτη ή ανώτερο, ή κλείστε την ελεύθερη εγγραφή.</div>
 						<?php endif; ?>
-						<label><input type="radio" name="access" value="code" <?php checked( $s['access'], 'code' ); ?>> Με <strong>κοινό κωδικό καθηγητών</strong>, που τον ορίζετε εσείς παρακάτω</label>
+						<label><input type="radio" name="access" value="code" <?php checked( $s['access'], 'code' ); ?>> Με <strong>κοινό κωδικό εκπαιδευτικών</strong>, που τον ορίζετε εσείς παρακάτω</label>
 					</fieldset>
 				</td>
 			</tr>
 			<tr class="dgn-code-row">
-				<th scope="row"><label for="dgn-code">Κωδικός καθηγητών</label></th>
+				<th scope="row"><label for="dgn-code">Κωδικός εκπαιδευτικών</label></th>
 				<td>
 					<input id="dgn-code" name="code" class="regular-text" value="<?php echo esc_attr( $s['code'] ); ?>" autocomplete="off" autocapitalize="none" spellcheck="false">
 					<p id="dgn-code-strength" class="dgn-strength" aria-live="polite"></p>
-					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι καθηγητές θα πρέπει να χρησιμοποιήσουν τον νέο κωδικό. Οι δηλώσεις δεν χάνονται.</p>
+					<p class="description">Τουλάχιστον 8 λατινικοί χαρακτήρες, με τουλάχιστον ένα κεφαλαίο γράμμα, ένα μικρό γράμμα, έναν αριθμό και ένα σύμβολο από τα <code>#</code> <code>$</code> <code>!</code> <code>%</code>. Αν τον αλλάξετε, οι εκπαιδευτικοί θα πρέπει να χρησιμοποιήσουν τον νέο κωδικό. Οι δηλώσεις δεν χάνονται.</p>
 				</td>
 			</tr>
 			<tr class="dgn-sso-row">
@@ -696,10 +696,10 @@ function dgn_admin_tab_settings() {
 				</td>
 			</tr>
 			<tr class="dgn-teachers-row">
-				<th scope="row"><label for="dgn-teachers">Καθηγητές</label></th>
+				<th scope="row"><label for="dgn-teachers">Εκπαιδευτικοί</label></th>
 				<td><textarea id="dgn-teachers" name="teachers" rows="10" class="dgn-list"><?php echo esc_textarea( $s['teachers'] ); ?></textarea>
-				<p style="margin:2px 0 14px;color:#646970"><?php echo count( dgn_teachers( $s ) ); ?> καθηγητές στη λίστα.</p>
-				<p class="description"><strong>Η παραπάνω λίστα ενεργοποιείται μόνο όταν επιλέξετε είσοδο καθηγητών με λογαριασμούς WordPress ή με κοινό κωδικό.</strong></p><ul class="description" style="list-style:disc;margin:4px 0 0 18px;color:#646970"><li>Ένα επώνυμο ανά γραμμή, όπως θέλετε να εμφανίζεται (π.χ. <code>ΠΑΠΑΔΑΚΗΣ</code> ή <code>ΠΑΠΑΔΑΚΗΣ Γ.</code> αν υπάρχουν ίδια επώνυμα).</li><li><strong>Με επώνυμα στην παραπάνω λίστα:</strong> οι καθηγητές διαλέγουν υποχρεωτικά το επώνυμό τους από τη λίστα.</li><li><strong>Χωρίς κανένα επώνυμο:</strong> οι καθηγητές γράφουν ελεύθερα το επώνυμό τους (προτείνεται η λίστα, για ομοιόμορφα ονόματα).</li><li>Η λίστα εμφανίζεται μόνο στους καθηγητές που έχουν συνδεθεί, ποτέ στους επισκέπτες.</li></ul><p class="dgn-sso-note" hidden>Έχετε επιλέξει είσοδο μέσω ΠΣΔ: το επώνυμο του καθηγητή αντλείται αυτόματα από τον λογαριασμό του, οπότε η λίστα δεν χρησιμοποιείται.</p></td>
+				<p style="margin:2px 0 14px;color:#646970"><?php echo count( dgn_teachers( $s ) ); ?> εκπαιδευτικοί στη λίστα.</p>
+				<p class="description"><strong>Η παραπάνω λίστα ενεργοποιείται μόνο όταν επιλέξετε είσοδο εκπαιδευτικών με λογαριασμούς WordPress ή με κοινό κωδικό.</strong></p><ul class="description" style="list-style:disc;margin:4px 0 0 18px;color:#646970"><li>Ένα επώνυμο ανά γραμμή, όπως θέλετε να εμφανίζεται (π.χ. <code>ΠΑΠΑΔΑΚΗΣ</code> ή <code>ΠΑΠΑΔΑΚΗΣ Γ.</code> αν υπάρχουν ίδια επώνυμα).</li><li><strong>Με επώνυμα στην παραπάνω λίστα:</strong> οι εκπαιδευτικοί διαλέγουν υποχρεωτικά το επώνυμό τους από τη λίστα.</li><li><strong>Χωρίς κανένα επώνυμο:</strong> οι εκπαιδευτικοί γράφουν ελεύθερα το επώνυμό τους (προτείνεται η λίστα, για ομοιόμορφα ονόματα).</li><li>Η λίστα εμφανίζεται μόνο στους εκπαιδευτικούς που έχουν συνδεθεί, ποτέ στους επισκέπτες.</li></ul><p class="dgn-sso-note" hidden>Έχετε επιλέξει είσοδο μέσω ΠΣΔ: το επώνυμο του εκπαιδευτικού αντλείται αυτόματα από τον λογαριασμό του, οπότε η λίστα δεν χρησιμοποιείται.</p></td>
 			</tr>
 			</table>
 		</div>
@@ -714,13 +714,13 @@ function dgn_admin_tab_settings() {
 				<th scope="row">Προθεσμίες δήλωσης</th>
 				<td>
 					<div class="dgn-opt"><label>Ελάχιστη προειδοποίηση: <input type="number" name="min_notice" min="0" max="30" class="small-text" value="<?php echo (int) $s['min_notice']; ?>"> εργάσιμες ημέρες πριν το διαγώνισμα, χωρίς Σαββατοκύριακα και αργίες. 0 = χωρίς όριο.</label></div>
-					<p class="description">Οι καθηγητές δεν μπορούν να δηλώνουν περασμένες ημερομηνίες ούτε ημερομηνίες που εμπίπτουν στο διάστημα της ελάχιστης προειδοποίησης. Η Διεύθυνση (διαχειριστής) δεν έχει αυτούς τους περιορισμούς. Την ιδιότητα έχουν οι διαχειριστές του WordPress και όσοι ορίζονται στην ενότητα «Είσοδος καθηγητών». Σήμερα, η νωρίτερη ημερομηνία που μπορεί να δηλώσει ένας καθηγητής είναι η <strong><?php echo esc_html( dgn_parse_date( (int) $s['min_notice'] > 0 ? dgn_earliest_allowed( (int) $s['min_notice'], $s ) : dgn_today() )->format( 'd/m/Y' ) ); ?></strong>.</p>
+					<p class="description">Οι εκπαιδευτικοί δεν μπορούν να δηλώνουν περασμένες ημερομηνίες ούτε ημερομηνίες που εμπίπτουν στο διάστημα της ελάχιστης προειδοποίησης. Η Διεύθυνση (διαχειριστής) δεν έχει αυτούς τους περιορισμούς. Σήμερα, η νωρίτερη ημερομηνία που μπορεί να δηλώσει ένας εκπαιδευτικός είναι η <strong><?php echo esc_html( dgn_parse_date( (int) $s['min_notice'] > 0 ? dgn_earliest_allowed( (int) $s['min_notice'], $s ) : dgn_today() )->format( 'd/m/Y' ) ); ?></strong>.</p>
 				</td>
 			</tr>
 			<tr>
 				<th scope="row">Προβολή</th>
 				<td>
-					<label><input type="checkbox" name="public_view" value="1" <?php checked( $s['public_view'], 1 ); ?>> Μαθητές και γονείς βλέπουν τον πίνακα (χωρίς ονόματα καθηγητών, χωρίς δυνατότητα αλλαγών)</label>
+					<label><input type="checkbox" name="public_view" value="1" <?php checked( $s['public_view'], 1 ); ?>> Οι δηλώσεις των διαγωνισμάτων είναι δημόσιες, χωρίς ονόματα εκπαιδευτικών. Αν δεν το επιλέξετε, τις βλέπουν μόνο οι εκπαιδευτικοί όταν συνδέονται.</label>
 				</td>
 			</tr>
 			</table>
@@ -1009,7 +1009,7 @@ function dgn_admin_section1_rows( $s, $form_groups, $ex = false ) {
 				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>classes"><span class="dgn-only-gym">Τμήματα</span><span class="dgn-only-lyk">Γενικά τμήματα</span></label></th>
 				<td><textarea id="<?php echo esc_attr( $id ); ?>classes"<?php echo $nm( 'classes' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- σταθερό κείμενο ?> rows="8" class="dgn-list"><?php echo esc_textarea( $s['classes'] ); ?></textarea>
 				<?php if ( ! $ex ) { dgn_admin_orphan_warnings( $s ); } ?>
-				<p class="description">Ένα ανά γραμμή, με τη σειρά που θέλετε να εμφανίζονται. Το πρώτο γράμμα είναι η τάξη (Α, Β, Γ).<br>Αν αλλάξετε το όνομα ενός τμήματος (π.χ. το Β1 σε Β4) ή το αφαιρέσετε, τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτό δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και καθηγητές και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p></td>
+				<p class="description">Ένα ανά γραμμή, με τη σειρά που θέλετε να εμφανίζονται. Το πρώτο γράμμα είναι η τάξη (Α, Β, Γ).<br>Αν αλλάξετε το όνομα ενός τμήματος (π.χ. το Β1 σε Β4) ή το αφαιρέσετε, τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτό δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και εκπαιδευτικούς και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p></td>
 			</tr>
 			<tr>
 				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>subjects"><span class="dgn-only-gym">Μαθήματα και τάξεις</span><span class="dgn-only-lyk">Μαθήματα γενικής παιδείας</span></label></th>
@@ -1025,7 +1025,7 @@ function dgn_admin_section1_rows( $s, $form_groups, $ex = false ) {
 					<div id="<?php echo esc_attr( $id ); ?>groups" class="dgn-groups"><p class="description">Οι ομάδες εμφανίζονται όταν φορτώσει η σελίδα (χρειάζεται JavaScript).</p></div>
 					<p style="margin:10px 0 0"><button type="button" class="button" id="<?php echo esc_attr( $id ); ?>add-group">+ Προσθήκη ομάδας</button></p>
 					<?php if ( ! $ex ) { dgn_admin_group_warnings( $s, $form_groups ); } ?>
-					<p class="description" style="margin-top:12px"><strong>Σημείωση:</strong> το ίδιο μάθημα (π.χ. «Φυσική») μπορεί να υπάρχει και στα μαθήματα γενικής παιδείας και σε μια ομάδα. Αν αλλάξετε την τάξη ή τη συντομογραφία μιας ομάδας (π.χ. το <code>Β·ΘΕΤ</code> σε <code>Β·ΘΕΣ</code>), τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτήν δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και καθηγητές και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p>
+					<p class="description" style="margin-top:12px"><strong>Σημείωση:</strong> το ίδιο μάθημα (π.χ. «Φυσική») μπορεί να υπάρχει και στα μαθήματα γενικής παιδείας και σε μια ομάδα. Αν αλλάξετε την τάξη ή τη συντομογραφία μιας ομάδας (π.χ. το <code>Β·ΘΕΤ</code> σε <code>Β·ΘΕΣ</code>), τα διαγωνίσματα που έχουν ήδη δηλωθεί γι' αυτήν δεν θα εμφανίζονται πλέον στον πίνακα για μαθητές, γονείς και εκπαιδευτικούς και θα μπορεί να δηλωθεί άλλο διαγώνισμα τις ίδιες ημέρες. Γι' αυτό, κάντε τέτοιες αλλαγές πριν αρχίσουν οι δηλώσεις.</p>
 				</td>
 			</tr>
 	<?php
@@ -1136,12 +1136,13 @@ function dgn_admin_tab_example() {
 	);
 	$names = array( 'gym' => 'Γυμνάσιο', 'lyk' => 'Λύκειο' );
 	$in    = array( 'gym' => 'σε ένα Γυμνάσιο', 'lyk' => 'σε ένα Λύκειο' );
+	$for   = array( 'gym' => 'για ένα Γυμνάσιο', 'lyk' => 'για ένα Λύκειο' );
 	echo "\t";
 	dgn_admin_settings_css();
 	?>
 	<div class="dgn-settings dgn-example" data-type="<?php echo esc_attr( $other ); ?>">
 		<div class="dgn-example-note" style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;background:#fcf9e8;border:1px solid #f0d58c;border-left:4px solid #dba617;padding:10px 14px;margin:18px 0;max-width:1100px;box-sizing:border-box">
-			<p style="margin:0;flex:1 1 420px;max-width:860px"><strong>Παράδειγμα:</strong> το σχολείο σας είναι <?php echo esc_html( $names[ $s['school_type'] ] ); ?>. Εδώ βλέπετε πώς είναι η ενότητα 1 των Ρυθμίσεων <?php echo esc_html( $in[ $other ] ); ?>, με τις προτεινόμενες λίστες. <?php echo esc_html( 'lyk' === $other ? 'Μπορείτε να προσθέσετε ή να αφαιρέσετε τμήματα, μαθήματα και ομάδες.' : 'Μπορείτε να προσθέσετε ή να αφαιρέσετε τμήματα και μαθήματα.' ); ?> <strong>Δεν επηρεάζει τις ρυθμίσεις σας και δεν αποθηκεύεται τίποτα.</strong></p>
+			<p style="margin:0;flex:1 1 420px;max-width:860px"><strong>Παράδειγμα:</strong> το σχολείο σας είναι <?php echo esc_html( $names[ $s['school_type'] ] ); ?>. Εδώ βλέπετε πώς είναι η ενότητα 1 (Σχολείο) των Ρυθμίσεων <?php echo esc_html( $for[ $other ] ); ?>. <?php echo esc_html( 'lyk' === $other ? 'Μπορείτε να προσθέσετε ή να αφαιρέσετε τμήματα, μαθήματα και ομάδες.' : 'Μπορείτε να προσθέσετε ή να αφαιρέσετε τμήματα και μαθήματα.' ); ?> <strong>Δεν επηρεάζει τις ρυθμίσεις σας και δεν αποθηκεύεται τίποτα.</strong></p>
 			<button type="button" class="button" id="dgn-ex-reset">Επαναφορά παραδείγματος</button>
 		</div>
 		<div class="dgn-sec">
@@ -1309,7 +1310,7 @@ function dgn_admin_tab_exams() {
 		echo '<p>Δεν υπάρχουν δηλώσεις από σήμερα και μετά.</p>';
 	} else {
 		// Σε στενή οθόνη (κινητό) ο πίνακας κυλά οριζόντια μέσα στο πλαίσιό του αντί να στριμώχνεται.
-		echo '<div style="max-width:900px;overflow-x:auto"><table class="widefat striped" style="min-width:640px"><thead><tr><th>Ημερομηνία</th><th>Τμήμα</th><th>Μάθημα</th><th>Καθηγητής</th><th>Δηλώθηκε</th><th></th></tr></thead><tbody>';
+		echo '<div style="max-width:900px;overflow-x:auto"><table class="widefat striped" style="min-width:640px"><thead><tr><th>Ημερομηνία</th><th>Τμήμα</th><th>Μάθημα</th><th>Εκπαιδευτικός</th><th>Δηλώθηκε</th><th></th></tr></thead><tbody>';
 		foreach ( $rows as $r ) {
 			$d   = dgn_parse_date( $r['exam_date'] );
 			$del = wp_nonce_url( admin_url( 'admin-post.php?action=dgn_delete&id=' . (int) $r['id'] ), 'dgn_delete_' . (int) $r['id'] );
@@ -1359,7 +1360,7 @@ function dgn_admin_tab_log() {
 		echo '<p>Δεν υπάρχουν ακόμη ενέργειες.</p>';
 		return;
 	}
-	echo '<div style="max-width:1100px;overflow-x:auto"><table class="widefat striped" style="min-width:860px"><thead><tr><th>Πότε</th><th>Ενέργεια</th><th>Τμήμα</th><th>Ημ. διαγωνίσματος</th><th>Μάθημα</th><th>Καθηγητής</th><th>Από</th><th>IP</th></tr></thead><tbody>';
+	echo '<div style="max-width:1100px;overflow-x:auto"><table class="widefat striped" style="min-width:860px"><thead><tr><th>Πότε</th><th>Ενέργεια</th><th>Τμήμα</th><th>Ημ. διαγωνίσματος</th><th>Μάθημα</th><th>Εκπαιδευτικός</th><th>Από</th><th>IP</th></tr></thead><tbody>';
 	foreach ( $rows as $r ) {
 		printf(
 			'<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',

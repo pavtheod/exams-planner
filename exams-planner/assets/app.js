@@ -228,12 +228,12 @@
       if (cfg.access === 'code' && state.token && data.level === 'public') {
         // ο κωδικός άλλαξε από τη διεύθυνση
         state.token = null; tokenSet(null);
-        setMsg('Ο κωδικός καθηγητών έχει αλλάξει. Πληκτρολογήστε τον νέο.', 'err');
+        setMsg('Ο κωδικός εκπαιδευτικών έχει αλλάξει. Πληκτρολογήστε τον νέο.', 'err');
       }
       if (SSO && state.token && data.level === 'public') {
         // έληξε η είσοδος (12 ώρες) ή άλλαξαν οι ρυθμίσεις
         state.token = null; tokenSet(null);
-        setMsg('Η είσοδός σας έληξε. Πατήστε «Είσοδος καθηγητών» για να συνδεθείτε ξανά.', 'err');
+        setMsg('Η είσοδός σας έληξε. Πατήστε «Είσοδος εκπαιδευτικών» για να συνδεθείτε ξανά.', 'err');
       }
       if (data.me !== undefined && data.me !== state.me) {
         state.me = data.me;
@@ -253,7 +253,7 @@
       state.loaded = true;
       if (err.code === 'dgn_code_required' || err.code === 'dgn_login_required' || err.code === 'dgn_sso_required') {
         state.level = 'public';
-        state.loadError = 'Το πρόγραμμα διαγωνισμάτων είναι ορατό μόνο στους καθηγητές. Πατήστε «Είσοδος καθηγητών».';
+        state.loadError = 'Το πρόγραμμα διαγωνισμάτων είναι ορατό μόνο στους εκπαιδευτικούς. Πατήστε «Είσοδος εκπαιδευτικών».';
       } else {
         state.loadError = err.message;
       }
@@ -489,7 +489,7 @@
       return;
     }
     if (!canWrite()) {
-      auth.appendChild(el('a', { class: 'dgn-authbtn', href: SSO ? cfg.ssoLogin : (cfg.access === 'code' ? pageUrl('login') : cfg.loginUrl), text: 'Είσοδος καθηγητών' }));
+      auth.appendChild(el('a', { class: 'dgn-authbtn', href: SSO ? cfg.ssoLogin : (cfg.access === 'code' ? pageUrl('login') : cfg.loginUrl), text: 'Είσοδος εκπαιδευτικών' }));
       return;
     }
     // Έξοδος: όσοι μπήκαν με κωδικό ή ΠΣΔ (και ο ορισμένος διαχειριστής ΠΣΔ). Ο διαχειριστής του WordPress δεν χρειάζεται.
@@ -651,7 +651,7 @@
     state.mode = ''; state.canAdmin = false; ssSet('dgn_mode', null);
     if (SSO) { window.location.href = cfg.ssoLogout; return; } // αποσύνδεση και από το ΠΣΔ
     state.level = 'public'; state.selected = null; state.confirmDel = false;
-    setMsg(''); // χωρίς μήνυμα: η αλλαγή της σελίδας (φόρμα → «Είσοδος καθηγητών») αρκεί
+    setMsg(''); // χωρίς μήνυμα: η αλλαγή της σελίδας (φόρμα → «Είσοδος εκπαιδευτικών») αρκεί
     renderTop(); render(); load();
   }
 
@@ -668,7 +668,7 @@
     var btn = el('button', { type: 'submit', class: 'dgn-primary', text: 'Είσοδος' });
     var m = el('p', { class: 'dgn-msg', role: 'status', 'aria-live': 'polite' });
     var form = el('form', { class: 'dgn-loginpage', method: 'post', action: '#' }, [
-      el('h2', { text: 'Είσοδος καθηγητών' }),
+      el('h2', { text: 'Είσοδος εκπαιδευτικών' }),
       user,
       el('label', { for: 'dgn-code' }, ['Κωδικός', code, el('small', { text: 'Με λατινικούς χαρακτήρες (EN). Προσοχή στα κεφαλαία και τα μικρά.' })]),
       el('label', { for: 'dgn-remember', class: 'dgn-check' }, [remember, el('span', null, [
@@ -681,7 +681,7 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var v = code.value.trim();
-      if (!v) { m.textContent = 'Γράψτε τον κωδικό καθηγητών.'; m.className = 'dgn-msg dgn-err'; code.focus(); return; }
+      if (!v) { m.textContent = 'Γράψτε τον κωδικό εκπαιδευτικών.'; m.className = 'dgn-msg dgn-err'; code.focus(); return; }
       btn.disabled = true; m.textContent = 'Έλεγχος κωδικού…'; m.className = 'dgn-msg';
       api('POST', 'login', { body: { code: v, remember: remember.checked } }).then(function (data) {
         tokenSet(data.token, remember.checked);
@@ -1005,8 +1005,8 @@
 
   if (ssoError) {
     var SSO_ERR = {
-      role: 'Η είσοδος επιτρέπεται μόνο σε καθηγητές. Ο λογαριασμός ΠΣΔ με τον οποίο συνδεθήκατε δεν είναι λογαριασμός καθηγητή.',
-      unit: 'Ο λογαριασμός σας στο ΠΣΔ δεν ανήκει σε καθηγητή αυτής της σχολικής μονάδας. Αν υπηρετείτε στο σχολείο, ενημερώστε τη Διεύθυνση.',
+      role: 'Η είσοδος επιτρέπεται μόνο σε εκπαιδευτικούς. Ο λογαριασμός ΠΣΔ με τον οποίο συνδεθήκατε δεν είναι λογαριασμός εκπαιδευτικού.',
+      unit: 'Ο λογαριασμός σας στο ΠΣΔ δεν ανήκει σε εκπαιδευτικό αυτής της σχολικής μονάδας. Αν υπηρετείτε στο σχολείο, ενημερώστε τη Διεύθυνση.',
       nounit: 'Η είσοδος μέσω ΠΣΔ δεν έχει ολοκληρωθεί στις ρυθμίσεις (λείπει ο κωδικός σχολικής μονάδας). Ενημερώστε τη Διεύθυνση.',
       server: 'Η σύνδεση με το ΠΣΔ δεν ολοκληρώθηκε. Δοκιμάστε ξανά σε λίγο.'
     };

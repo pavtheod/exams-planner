@@ -54,7 +54,7 @@ function dgn_not_teacher_error() {
 	if ( 'users' === $s['access'] ) {
 		return dgn_err( 'dgn_login_required', 'Συνδεθείτε με τον λογαριασμό σας στην ιστοσελίδα του σχολείου για να κάνετε δήλωση.', 401 );
 	}
-	return dgn_err( 'dgn_code_required', 'Χρειάζεται ο κωδικός καθηγητών. Αν τον είχατε ήδη γράψει, μπορεί να έχει αλλάξει: πληκτρολογήστε τον ξανά.', 401 );
+	return dgn_err( 'dgn_code_required', 'Χρειάζεται ο κωδικός εκπαιδευτικών. Αν τον είχατε ήδη γράψει, μπορεί να έχει αλλάξει: πληκτρολογήστε τον ξανά.', 401 );
 }
 
 /**
@@ -69,7 +69,7 @@ function dgn_actor_label( $who ) {
 	if ( '' !== $who['uidh'] ) {
 		return ( 'admin' === $who['level'] ? 'Διαχειριστής (ΠΣΔ): ' : 'ΠΣΔ: ' ) . $who['name'];
 	}
-	return 'Κωδικός καθηγητών';
+	return 'Κωδικός εκπαιδευτικών';
 }
 
 /** POST /login {code} → {token} */
@@ -92,7 +92,7 @@ function dgn_rest_login( WP_REST_Request $r ) {
 			dgn_log( 'κλείδωμα', array( 'cls' => '—', 'exam_date' => dgn_today(), 'subject' => 'είσοδος με κωδικό: 15 λεπτά για αυτή τη διεύθυνση IP', 'teacher' => '' ), 'Επισκέπτης' );
 			return dgn_err( 'dgn_rate', 'Πολλές λανθασμένες προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.', 429 );
 		}
-		return dgn_err( 'dgn_bad_code', 'Λάθος κωδικός καθηγητών.', 403 );
+		return dgn_err( 'dgn_bad_code', 'Λάθος κωδικός εκπαιδευτικών.', 403 );
 	}
 	delete_transient( $key );
 	return array( 'token' => dgn_make_token( $s, (bool) $r->get_param( 'remember' ) ) );
