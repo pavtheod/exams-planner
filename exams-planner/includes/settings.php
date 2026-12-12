@@ -516,7 +516,7 @@ function dgn_subject_line( $line ) {
 		return array( '', '', '' );
 	}
 	$abbr = isset( $parts[1] ) && '' !== $parts[1] ? $parts[1] : mb_strtoupper( mb_substr( $name, 0, 3 ) );
-	return array( $name, mb_substr( $abbr, 0, 5 ), isset( $parts[2] ) ? $parts[2] : '' );
+	return array( $name, mb_substr( $abbr, 0, 8 ), isset( $parts[2] ) ? $parts[2] : '' );
 }
 
 /** Ελληνικό κεφαλαίο χωρίς τόνο· τα λατινικά A, B (που μοιάζουν) γίνονται Α, Β. */

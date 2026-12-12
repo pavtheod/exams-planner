@@ -1015,7 +1015,7 @@ function dgn_admin_section1_rows( $s, $form_groups, $ex = false ) {
 				<th scope="row"><label for="<?php echo esc_attr( $id ); ?>subjects"><span class="dgn-only-gym">Μαθήματα και τάξεις</span><span class="dgn-only-lyk">Μαθήματα γενικής παιδείας</span></label></th>
 				<td><textarea id="<?php echo esc_attr( $id ); ?>subjects"<?php echo $nm( 'subjects' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- σταθερό κείμενο ?> rows="12" class="dgn-list"><?php echo esc_textarea( $s['subjects'] ); ?></textarea>
 				<?php if ( ! $ex ) { dgn_admin_subject_warnings( $s ); } ?>
-				<p class="description">Ένα μάθημα ανά γραμμή, με τη συντομογραφία του (έως 5 γράμματα, που εμφανίζεται στον πίνακα): <code>Μαθηματικά | ΜΑΘ</code>.<br>Αν ένα μάθημα διδάσκεται μόνο σε ορισμένες τάξεις, προσθέστε μία ακόμη κάθετο και τις τάξεις: <code>Χημεία | ΧΗΜ | Β, Γ</code>. Τότε το μάθημα εμφανίζεται μόνο στα τμήματα αυτών των τάξεων.</p>
+				<p class="description">Ένα μάθημα ανά γραμμή, με τη συντομογραφία του (έως 8 χαρακτήρες, που εμφανίζεται στον πίνακα): <code>Μαθηματικά | ΜΑΘ</code>.<br>Αν ένα μάθημα διδάσκεται μόνο σε ορισμένες τάξεις, προσθέστε μία ακόμη κάθετο και τις τάξεις: <code>Χημεία | ΧΗΜ | Β, Γ</code>. Τότε το μάθημα εμφανίζεται μόνο στα τμήματα αυτών των τάξεων.</p>
 				<p class="description dgn-only-lyk">Η «Ιστορία» και τα «Μαθηματικά» της Γ΄ τάξης δηλώνονται εδώ, ως μαθήματα γενικής παιδείας, παρότι δεν τα παρακολουθούν όλοι οι μαθητές: την Ιστορία οι μαθητές των Θετικών και Υγείας και της Οικονομίας και Πληροφορικής, και τα Μαθηματικά οι μαθητές των Ανθρωπιστικών.</p></td>
 			</tr>
 			<tr class="dgn-groups-row dgn-only-lyk">
