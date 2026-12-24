@@ -28,6 +28,16 @@ function dgn_exam_get( $id ) {
 	return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 }
 
+/** Ενέργειες του ιστορικού για τις οποίες κρατιέται διεύθυνση IP: μόνο κλείδωμα εισόδου και άρνηση από το ΠΣΔ. */
+function dgn_log_ip_actions() {
+	return array( 'κλείδωμα', 'άρνηση ΠΣΔ' );
+}
+
+/** Για πόσες ημέρες κρατιέται μια διεύθυνση IP στο ιστορικό (μετά σβήνεται μόνο η IP, η εγγραφή μένει). */
+if ( ! defined( 'DGN_IP_KEEP_DAYS' ) ) {
+	define( 'DGN_IP_KEEP_DAYS', 90 );
+}
+
 function dgn_log( $action, $exam, $actor ) {
 	global $wpdb;
 	$wpdb->insert(
@@ -39,13 +49,52 @@ function dgn_log( $action, $exam, $actor ) {
 			'subject'    => $exam['subject'],
 			'teacher'    => $exam['teacher'],
 			'actor'      => mb_substr( $actor, 0, 100 ),
-			'ip'         => dgn_client_ip(),
+			'ip'         => in_array( $action, dgn_log_ip_actions(), true ) ? dgn_client_ip() : '',
 			'created_at' => current_time( 'mysql' ),
 		),
 		array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' )
 	);
 	dgn_log_prune();
+	dgn_ip_prune_throttled();
 }
+
+/**
+ * Σβήνει τις διευθύνσεις IP που δεν πρέπει να υπάρχουν: όσες είναι παλαιότερες από DGN_IP_KEEP_DAYS ημέρες
+ * και όσες ανήκουν σε ενέργεια που δεν κρατά IP (π.χ. παλιές εγγραφές πριν την 1.14.8). Οι εγγραφές μένουν.
+ *
+ * @return int Πόσες εγγραφές καθαρίστηκαν.
+ */
+function dgn_ip_prune() {
+	global $wpdb;
+	$t       = dgn_table( 'log' );
+	$actions = dgn_log_ip_actions();
+	$marks   = implode( ',', array_fill( 0, count( $actions ), '%s' ) );
+	$cut     = gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) . ' UTC' ) - (int) DGN_IP_KEEP_DAYS * DAY_IN_SECONDS );
+	$args    = array_merge( array( $cut ), $actions );
+	$n       = $wpdb->query( $wpdb->prepare( "UPDATE $t SET ip = '' WHERE ip <> '' AND ( created_at < %s OR action NOT IN ($marks) )", $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared
+	return (int) $n;
+}
+
+/** Κάθε φορά που γράφεται στο ιστορικό, αλλά το πολύ μία φορά ανά 6 ώρες. */
+function dgn_ip_prune_throttled() {
+	if ( false === get_transient( 'dgn_ip_prune' ) ) {
+		set_transient( 'dgn_ip_prune', 1, 6 * HOUR_IN_SECONDS );
+		dgn_ip_prune();
+	}
+}
+
+/** Καθημερινός καθαρισμός, ώστε οι IP να σβήνονται και σε σχολείο χωρίς νέες εγγραφές στο ιστορικό. */
+add_action( 'dgn_daily_cleanup', 'dgn_ip_prune' );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'dgn_daily_cleanup' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'dgn_daily_cleanup' );
+	}
+	// Μία φορά μετά την αναβάθμιση (1.14.8): καθαρισμός των IP που είχαν ήδη καταγραφεί.
+	if ( '1' !== get_option( 'dgn_ip_clean_done' ) ) {
+		dgn_ip_prune();
+		update_option( 'dgn_ip_clean_done', '1', true );
+	}
+} );
 
 /** Το ιστορικό κρατά τις τελευταίες DGN_LOG_KEEP ενέργειες· οι παλαιότερες διαγράφονται. */
 if ( ! defined( 'DGN_LOG_KEEP' ) ) {

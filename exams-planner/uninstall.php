@@ -10,6 +10,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+wp_clear_scheduled_hook( 'dgn_daily_cleanup' );
+
 $dgn_opt = get_option( 'dgn_settings' );
 if ( ! is_array( $dgn_opt ) || empty( $dgn_opt['uninstall_wipe'] ) ) {
 	return;
@@ -20,3 +22,4 @@ $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}dgn_exams" ); // phpcs:ignore
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}dgn_log" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange
 delete_option( 'dgn_settings' );
 delete_option( 'dgn_db_version' );
+delete_option( 'dgn_ip_clean_done' );

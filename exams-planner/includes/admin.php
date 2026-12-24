@@ -1347,7 +1347,7 @@ function dgn_admin_tab_log() {
 	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	?>
 	<div style="background:#fff;border:1px solid #c3c4c7;padding:12px 16px;margin:16px 0;max-width:1100px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between">
-		<span>Διατηρούνται έως <?php echo esc_html( number_format_i18n( DGN_LOG_KEEP ) ); ?> πρόσφατες ενέργειες. Οι παλαιότερες διαγράφονται αυτόματα. Αυτή τη στιγμή υπάρχουν: <strong><?php echo esc_html( number_format_i18n( $total ) ); ?></strong>.</span>
+		<span>Διατηρούνται έως <?php echo esc_html( number_format_i18n( DGN_LOG_KEEP ) ); ?> πρόσφατες ενέργειες. Οι παλαιότερες διαγράφονται αυτόματα. Διεύθυνση IP καταγράφεται μόνο στο κλείδωμα εισόδου και στην άρνηση από το ΠΣΔ, και σβήνεται μετά από <?php echo (int) DGN_IP_KEEP_DAYS; ?> ημέρες. Αυτή τη στιγμή υπάρχουν: <strong><?php echo esc_html( number_format_i18n( $total ) ); ?></strong>.</span>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin:0">
 			<input type="hidden" name="action" value="dgn_export_log">
 			<?php wp_nonce_field( 'dgn_export_log' ); ?>

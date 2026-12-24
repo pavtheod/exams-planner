@@ -103,12 +103,18 @@ function dgn_export_build( $start_year ) {
 	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
 	fputcsv( $out, array( 'Ημερομηνία', 'Ημέρα', 'Τμήμα', 'Μάθημα', 'Εκπαιδευτικός', 'Δηλώθηκε' ), ';' );
 	foreach ( $data as $r ) {
-		fputcsv( $out, array( dgn_parse_date( $r['date'] )->format( 'd/m/Y' ), $r['day'], $r['cls'], $r['subject'], $r['teacher'], mysql2date( 'd/m/Y H:i', $r['created'] ) ), ';' );
+		fputcsv( $out, array_map( 'dgn_csv_safe', array( dgn_parse_date( $r['date'] )->format( 'd/m/Y' ), $r['day'], $r['cls'], $r['subject'], $r['teacher'], mysql2date( 'd/m/Y H:i', $r['created'] ) ) ), ';' );
 	}
 	rewind( $out );
 	$bytes = stream_get_contents( $out );
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	return array( 'filename' => $filename . '.csv', 'mime' => 'text/csv; charset=UTF-8', 'bytes' => (string) $bytes );
+}
+
+/** Κελί CSV που αρχίζει με = + - @ (ή tab/CR) θα το διάβαζε το Excel ως τύπο: προσθέτουμε ' μπροστά. */
+function dgn_csv_safe( $v ) {
+	$v = (string) $v;
+	return ( '' !== $v && false !== strpos( "=+-@\t\r", $v[0] ) ) ? "'" . $v : $v;
 }
 
 function dgn_admin_export() {
@@ -327,7 +333,7 @@ function dgn_admin_export_log() {
 	foreach ( $rows as $r ) {
 		$r[0] = mysql2date( 'd/m/Y H:i', $r[0] );
 		$r[3] = mysql2date( 'd/m/Y', $r[3] );
-		fputcsv( $out, $r, ';' );
+		fputcsv( $out, array_map( 'dgn_csv_safe', $r ), ';' );
 	}
 	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;
